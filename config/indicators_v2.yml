@@ -1,0 +1,1316 @@
+# The v2 drivers, October 2026.
+#
+# Seven drivers, with supply folded into growth:
+#
+#   growth                 whether growth will beat potential over the next
+#                          three years (the cycle block: slack and borrowing,
+#                          75%), and whether potential growth itself is
+#                          rising (revisions to it and its parts, 25%)
+#   inflation              whether inflation will beat expected inflation over
+#                          the next three years (the pressure block: money,
+#                          house prices, underlying inflation, 75%), and
+#                          whether long-run expectations are drifting from 2%
+#                          (the anchoring block, 25%)
+#   monetary               monetary stance: how tight policy is (the yield
+#                          curve, the hiking pace, the real rate against
+#                          neutral); half weight in the call
+#   credibility            monetary credibility: whether the Fed's commitment
+#                          to 2% is believed (the record against target,
+#                          inflation's swings, forecaster disagreement, the
+#                          Taylor gap); half weight in the call. One driver
+#                          with stance until 30 October 2026: the two move
+#                          independently (+0.06), so averaged they cancelled
+#   fiscal                 fiscal spending: whether the budget is adding to
+#                          demand (impulse, 60%) and the investment share of
+#                          spending (40%); a quarter weight in the call
+#   debt                   debt sustainability: forward r - g, repricing,
+#                          the primary balance against the debt-stabilizing
+#                          level, and interest against revenue (40%, then
+#                          20% each); a quarter weight in the call. One
+#                          driver with fiscal spending until 5 November 2026:
+#                          the two move apart (-0.06), as stance and
+#                          credibility do
+#   reforms                whether the policy environment is turning
+#                          friendlier to long-run growth: institutions,
+#                          regulation, policy uncertainty, trade policy and
+#                          public R&D (a fifth each); half weight in the call
+#
+# Every score runs from its left pole (-1) to its right pole (+1):
+# weak to strong, de-anchored lower to higher, dovish to hawkish,
+# losing credibility to credible, restrictive to supportive, unsustainable
+# to sustainable, reactive to proactive.
+# That differs from v1, where +1 meant hot, tight or restrictive.
+#
+# Indicators follow the agreed list, except B-Ready and Global Trade Alert,
+# listed under reforms, which have no history to score yet. A fiscal
+# multiplier axis was tried and left out for now. The reason for each indicator opens with the item on
+# the list it measures, in bold. Centers and scales come from each series' history
+# to 2019 where it has one, otherwise all of it; for inflation and
+# credibility, 1990-2019, the inflation-targeting era, as in v1. Revisions
+# and changes are centered on zero, absolute anchors (2% inflation, r = g,
+# the Taylor rule) on the anchor.
+
+meta:
+  region: US
+  base_frequency: M
+  # Read by the dashboard and the methodology page, so each framework
+  # describes itself rather than borrowing v1's words.
+  sign: >-
+    positive means stronger growth, inflation de-anchored higher, tighter
+    monetary policy, a more credible central bank, more supportive fiscal
+    spending, debt that is easier to carry and more proactive reform
+  framework_note: >-
+    Seven drivers. Growth and inflation each have two blocks: one reads the
+    next three years (growth against potential, inflation against expected
+    inflation), the other the long run (potential growth itself, and whether
+    inflation expectations are drifting from 2%). Monetary policy is read
+    twice: its stance, how tight it is, and its credibility, whether the
+    commitment to 2% is believed. Stance carries the timing of a slowdown;
+    credibility decides whether the slowdown brings inflation down or leaves
+    it high. Fiscal policy is read twice too: spending, whether the budget
+    is adding to demand, and debt sustainability, whether the debt can be
+    carried without squeezing the budget. Reforms reads whether the policy
+    environment is turning friendlier to long-run growth. Stance,
+    credibility and reforms take half weight in the regime call, spending
+    and debt a quarter each.
+  call_horizon: the next three years
+  call_note: >-
+    The regime call is a reading of the next three years from where the
+    drivers stand, not a point forecast, and it makes no subjective
+    adjustments.
+  positions_note: >-
+    Each regime's position is learned from the run-ups to past regimes,
+    1968-2023; graded on the three years that followed, 1976-2023, the call
+    got 70% of each regime's months right on average (about 56% to 84%
+    across its twelve episodes), each episode predicted by a model that had
+    not seen it.
+  positions_method: >-
+    where the drivers sat in the run-up to that regime, 1968 to 2023, shrunk
+    toward a judgment of where the regime sits, so the call reads the next
+    three years.
+  summary_note: >-
+    The scenario positions are learned from fifteen run-ups since 1968, three
+    or four per regime, so they are estimates with wide error.
+  limitations:
+    - title: Few episodes
+      text: >-
+        The positions are learned from fifteen run-ups since 1968, three or
+        four per regime, and the call is graded on twelve, so its record is a
+        wide range rather than a number (see How well the call has done). The
+        grade is not fully out of sample: indicators and settings were chosen
+        with it in view, and centers and scales come from inside the graded
+        years.
+    - title: Graded and rewound on revised data
+      text: >-
+        Many series are stored only from their first recorded revision, the
+        fed funds rate from April 2020, so the dashboard rewinds only to then,
+        and the history is graded on today's revised readings.
+    - title: The scenarios sit close together
+      text: >-
+        Run-ups average many months, so the positions sit near the middle and
+        the odds are modest: the leading scenario's median since 1968 is 72%.
+    - title: Four regimes only
+      text: >-
+        The call covers the four regimes the answer key can grade. A month
+        near the middle shows as close odds, not as a fifth call.
+    - title: Some inputs are there by design, not for the forecast
+      text: >-
+        The answer key reads growth against potential and inflation against
+        expectations, so revisions to potential and the inflation
+        expectations raise the bar rather than predict clearing it: on their
+        own they run the wrong way for the next three years. They hold the
+        long-run view at a quarter of each driver; the cycle and pressure
+        blocks do the forecasting (+0.55 and +0.65 with the next three years'
+        gaps). Reforms likewise goes with the next decade's productivity
+        (+0.41) but against three-year growth (-0.38), so it counts at half
+        weight.
+    - title: Reforms is at its floor
+      text: >-
+        Policy uncertainty and the tariff rate's change sit at the -3 cap in
+        2026, and the driver at -1, last that low in 1971, 1975 and 1983.
+    - title: A 2% anchor before there was a target
+      text: >-
+        Before the late 1990s expectations ran at 4 to 5%, so those years all
+        read as de-anchored higher. Before 1979 the anchor is the Fed's FRB/US
+        estimate, not a survey.
+    - title: Credibility is a track record only
+      text: >-
+        The miss rate and volatility look back. Since 2021 they read as lost
+        credibility while long-run breakevens held near 2.3%.
+    - title: Fiscal policy reads change, not size
+      text: >-
+        A shrinking 3% deficit reads as restrictive. The deficit and debt
+        levels flipped sign between periods and were left out.
+    - title: Thin and late inputs
+      text: >-
+        The potential-growth block starts in 1993, the capex consensus in
+        2009. Company and household debt arrive about two quarters late, the
+        Fraser score about two years. The governance and enforcement scores
+        rest on perception surveys with little record.
+  history_start: "1970-01-01"
+  carry_forward_periods: 2
+  min_reported_share: 0.6
+  provisional:
+    fill_months: 2
+    min_reported_share: 0.5
+  horizons:
+    short: []
+    medium:
+      - unemployment_gap
+      - capacity_utilization_gap
+      - company_credit_real_3y
+      - household_credit_real_3y
+      - m2_growth_3y
+      - wage_growth_3y
+      - house_prices_3y
+      - underlying_inflation_gap
+      - tariff_rate_change
+      - yield_curve
+      - hiking_pace_3y
+      - real_rate_gap
+      - taylor_gap
+      - forecaster_disagreement
+      - outlays_vs_receipts
+      - fiscal_impulse
+      - repricing_drift
+      - capb_3y_change
+    long:
+      - cbo_potential_growth_revision
+      - spf_productivity_revision
+      - capex_revision
+      - cbo_labour_force_revision
+      - breakeven_5y5y
+      - cleveland_10y
+      - inflation_risk_premium
+      - target_miss_rate
+      - inflation_volatility
+      - forward_r_minus_g
+      - primary_balance_gap
+      - interest_to_revenue
+      - federal_investment_share
+      - governance_change
+      - regulation_growth
+      - regulation_score
+      - regulatory_enforcement
+      - policy_uncertainty
+      - public_rnd_change
+
+drivers:
+
+  growth:
+    label: Growth
+    description: >-
+      Whether growth will run above or below potential over the next three
+      years, and whether potential growth itself is rising.
+    signpost:
+      low: {label: Weak, tone: risk, phrase: the growth outlook is weakening}
+      high: {label: Strong, tone: good, phrase: the growth outlook is improving}
+      mid: {phrase: the growth outlook is steady}
+    # Two blocks, scored separately and then combined 75/25. Each indicator's
+    # weight is its share of the driver; a block's weight is the sum of its
+    # indicators'. When a block has no readings (potential growth before 1993),
+    # the driver is the other block alone.
+    groups:
+      cycle:
+        label: Cycle
+        description: >-
+          Room to grow over the next three years: spare capacity, and borrowing
+          that will have to be paid back.
+      potential:
+        label: Potential growth
+        description: >-
+          Revisions to potential growth and its parts: the economy's long-run
+          speed, from labor, capital and productivity.
+    indicators:
+      - id: unemployment_gap
+        # What a reading told us, toward the driver's + end (high) or its - end
+        # (low): the call's reasons on the regime explorer quote it.
+        reads:
+          high: "There was slack in the labor market: idle workers could be rehired, so output could grow faster than potential."
+          low: "There was little slack left: with unemployment below its long-run rate, growth usually slows back toward potential."
+        group: cycle
+        label: Unemployment rate less CBO's long-run rate
+        source:
+          expr: "UNRATE - NROU"
+          series: [UNRATE, NROU]
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 1.46}
+        direction: 1
+        weight: 0.1875
+        # CBO revises its long-run rate once or twice a year and it moves
+        # slowly, so hold it for up to six quarters.
+        carry_forward_periods: 6
+        release: Employment report
+        why: >-
+          **Slack in the labor market.** Potential growth is how fast output
+          can grow once everyone who wants a job has one. With unemployment
+          above its long-run rate, output sits below potential, and as idle
+          workers are rehired it grows faster than potential until the gap
+          closes. Below the long-run rate there is no room left, and growth
+          usually slows back toward potential.
+
+      - id: capacity_utilization_gap
+        reads:
+          high: "Plants had spare capacity, so output could rise without waiting for new investment."
+          low: "Plants were running hot: more output needed new capacity first, so costs rise and growth slows."
+        group: cycle
+        label: Capacity utilization less its 10-year average
+        source: {series: TCU}
+        transform: dev_10y
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 3.07}
+        direction: -1
+        weight: 0.1875
+        release: Industrial production report
+        why: >-
+          **Slack in plants and machines.** With spare capacity, firms can
+          raise output by running existing plants harder, so production can
+          outgrow potential without waiting for new investment. Running hotter
+          than usual, more output needs new capacity first, so costs rise and
+          growth slows. Read against its own 10-year average because
+          utilization has drifted down for decades as the economy moved to
+          services.
+
+      - id: company_credit_real_3y
+        reads:
+          high: "Companies had borrowed little, so there was no debt to work off."
+          low: "Companies had borrowed fast, spending beyond their cash flow: demand pulled forward that tends to be paid back with cuts to investment and hiring."
+        group: cycle
+        label: Company debt, real growth over three years
+        source:
+          expr: "credit_growth - price_growth"
+          series: [BIS_NFC_CREDIT, PCEPILFE]
+          derived:
+            credit_growth: {series: BIS_NFC_CREDIT, transform: pct_change_3y_ann}
+            price_growth: {series: PCEPILFE, transform: pct_change_3y_ann}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 3.9, scale: 3.4}
+        direction: -1
+        weight: 0.1875
+        # BIS publishes about two quarters after the quarter ends.
+        carry_forward_periods: 3
+        release: BIS credit statistics
+        why: >-
+          **Borrowing by companies.** Companies that borrow fast are spending
+          beyond their cash flow, mostly on investment. That lifts demand now
+          but borrows it from later: the debt has to be serviced, and if the
+          investment earns less than hoped, firms cut capex and hiring to
+          repair their balance sheets. Fast growth means a payback ahead, as
+          after the dot-com boom; slow growth means nothing has to unwind.
+          Net of core inflation, because inflation shrinks debt in real terms.
+
+      - id: household_credit_real_3y
+        reads:
+          high: "Households had borrowed little, so spending had no debt to work off."
+          low: "Households had borrowed faster than their incomes grew, pulling spending forward; once borrowing stops, spending has to lag income while the debt is paid down."
+        group: cycle
+        label: Household debt, real growth over three years
+        source:
+          expr: "credit_growth - price_growth"
+          series: [BIS_HH_CREDIT, PCEPILFE]
+          derived:
+            credit_growth: {series: BIS_HH_CREDIT, transform: pct_change_3y_ann}
+            price_growth: {series: PCEPILFE, transform: pct_change_3y_ann}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 4.27, scale: 3.84}
+        direction: -1
+        weight: 0.1875
+        carry_forward_periods: 3
+        release: BIS credit statistics
+        why: >-
+          **Borrowing by households.** Households that borrow faster than
+          their incomes grow pull spending on homes and goods forward, and a
+          rising share of income goes to debt payments. Once borrowing stops,
+          because rates rise or house prices fall, spending has to grow slower
+          than income for years while the debt is paid down, as after 2008.
+          Kept apart from company debt because the two drive different busts.
+
+      - id: cbo_potential_growth_revision
+        reads:
+          high: "CBO had raised its view of potential growth: new evidence that the trend was improving."
+          low: "CBO had cut its view of potential growth: new evidence that the trend was slowing."
+        group: potential
+        label: Revision to CBO potential growth, next five years
+        source: {series: CBO_POTGROWTH_REV}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.16}
+        direction: 1
+        weight: 0.0625
+        carry_forward_periods: 2
+        why: >-
+          **Changes in potential growth.** CBO rebuilds potential from labor,
+          capital and productivity at each projection, so a revision means
+          new evidence about the trend has arrived, such as productivity
+          running faster than assumed.
+
+      - id: spf_productivity_revision
+        reads:
+          high: "Forecasters had raised their ten-year productivity view, judging faster growth to be durable."
+          low: "Forecasters had cut their ten-year productivity view."
+        group: potential
+        label: Revision to forecasters' 10-year productivity growth
+        source: {series: SPF10PROD}
+        transform: diff_12m
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.20}
+        direction: 1
+        weight: 0.0625
+        carry_forward_periods: 2
+        release: Survey of Professional Forecasters
+        why: >-
+          **Revisions to productivity estimates.** Productivity is the lasting
+          source of growth. Forecasters raise their ten-year view when they
+          judge a change is durable, such as a new technology spreading
+          through firms: a forward view of what the trailing pace records.
+
+      - id: capex_revision
+        reads:
+          high: "Companies had raised their investment plans: more capital per worker ahead."
+          low: "Companies had cut their investment plans."
+        group: potential
+        label: Revision to the S&P 500's three-year capex consensus
+        source: {series: SPX_CAPEX_3FY}
+        transform: yoy_pct
+        unit: "%"
+        normalize: {method: gap, center: 3.1, scale: 8.8}
+        direction: 1
+        weight: 0.0625
+        release: Bloomberg consensus
+        why: >-
+          **Revision to capex plans.** More machines, data centers and
+          software per worker raise output per hour once they are built.
+          Upgraded spending plans are the earliest read on tomorrow's capital
+          stock.
+
+      - id: cbo_labour_force_revision
+        reads:
+          high: "CBO had raised its labor force projection: more workers to grow with."
+          low: "CBO had cut its labor force projection: fewer workers to grow with."
+        group: potential
+        label: Revision to CBO potential labor force
+        source: {series: CBO_LABFORCE_REV}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 0.0, scale: 0.54}
+        direction: 1
+        weight: 0.0625
+        carry_forward_periods: 2
+        why: >-
+          **Revision to the labor force.** Potential growth is growth in
+          workers plus growth in output per worker. Immigration, retirement
+          and participation move the first for a decade at a time.
+
+  inflation:
+    label: Inflation
+    description: >-
+      Whether inflation will run above or below expected inflation over the
+      next three years, and whether long-run expectations are drifting from
+      the 2% target.
+    signpost:
+      low: {label: De-anchored lower, tone: risk, phrase: inflation pressure is easing below its anchor}
+      high: {label: De-anchored higher, tone: risk, phrase: inflation pressure is building above its anchor}
+      mid: {phrase: inflation is anchored}
+    # Two blocks, as for growth: pressure (75%) and anchoring (25%).
+    groups:
+      pressure:
+        label: Pressure
+        description: >-
+          What pushes inflation away from expectations over the next three
+          years: money, house prices, and where underlying inflation starts.
+      anchoring:
+        label: Anchoring
+        description: >-
+          Whether long-run inflation expectations are drifting from the 2%
+          anchor, read from markets and models.
+    indicators:
+      - id: m2_growth_3y
+        reads:
+          high: "Money had grown faster than usual: spending power that tends to end up in prices."
+          low: "Money had grown slowly: little excess spending to push prices up."
+        group: pressure
+        label: M2 money supply, three-year annualized growth
+        source: {series: M2SL}
+        transform: pct_change_3y_ann
+        unit: "%"
+        normalize: {method: gap, center: 5.43, scale: 1.73}
+        direction: 1
+        weight: 0.125
+        release: Fed H.6
+        why: >-
+          **Money growth.** Prices rise when spending outgrows what the economy
+          can supply, and spending needs money: when money grows much faster
+          than the economy, the excess eventually chases goods and services.
+          It is also where Fed easing and deficit financing meet, since both
+          create deposits. The link is strongest when inflation is already
+          elevated, and weak when money sits idle in bank reserves, as in 2009.
+
+      - id: house_prices_3y
+        reads:
+          high: "House prices had risen fast, which feeds rents and shelter inflation a year or more later."
+          low: "House prices had risen slowly, holding back rents and shelter inflation."
+        group: pressure
+        label: House prices (Case-Shiller national), three-year annualized growth
+        source: {series: CSUSHPISA}
+        transform: pct_change_3y_ann
+        unit: "%"
+        normalize: {method: gap, center: 3.65, scale: 4.8}
+        direction: 1
+        release: Case-Shiller
+        weight: 0.125
+        why: >-
+          **House prices.** Shelter is the largest slow-moving part of core
+          inflation. Rents and owners' equivalent rent follow house prices with
+          a lag of a year or more as leases reset, and rising home values feed
+          spending through household wealth. Misleads when a boom ends in a
+          bust, as in 2006.
+
+      - id: wage_growth_3y
+        reads:
+          high: "Pay had grown fast, and firms tend to pass labor costs on in prices."
+          low: "Pay had grown slowly: little cost pressure from wages."
+        group: pressure
+        label: Average hourly earnings, three-year annualized growth
+        source: {series: AHE_PROD}
+        transform: pct_change_3y_ann
+        unit: "%"
+        normalize: {method: gap, center: 2.97, scale: 0.64}
+        direction: 1
+        weight: 0.1875
+        release: Employment report
+        why: >-
+          **Wage pressure.** Tight labor reaches prices through labor costs:
+          when pay grows faster than productivity plus the inflation target,
+          firms pass it on. Read over three years, like money and house
+          prices, so it describes the trend rather than a single year, and so
+          composition swings such as spring 2020 (when low-paid jobs vanished
+          and the average jumped) count for less. Wages also follow past
+          inflation, so part of the signal is persistence. Chosen over the
+          unemployment gap, whose link to later inflation disappears after
+          1995, and over job openings per unemployed worker, which start only
+          in 2000.
+
+      - id: underlying_inflation_gap
+        reads:
+          high: "Underlying inflation ran high against long-run expectations."
+          low: "Underlying inflation ran low against long-run expectations."
+        group: pressure
+        label: Core PCE inflation less forecasters' 10-year CPI
+        source:
+          expr: "core_yoy - expected"
+          series: [PCEPILFE, SPFCPI10, SPFCPI10_LONG, FRBUS_PTR]
+          # A fallback only: absent at a vintage, the indicator uses the survey alone.
+          optional: [FRBUS_PTR]
+          derived:
+            # Before the survey (1979), the Fed's FRB/US long-run expectations,
+            # put on the survey's basis (-0.09, their gap over 1979Q4-1984Q4).
+            core_yoy: {series: PCEPILFE, transform: yoy_pct}
+            ptr_survey: {expr: "FRBUS_PTR - 0.09"}
+            expected: {first_of: [SPFCPI10, SPFCPI10_LONG, ptr_survey]}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: -0.76, scale: 0.37}
+        direction: 1
+        weight: 0.3125
+        anchor: true
+        carry_forward_periods: 2
+        release: PCE report
+        why: >-
+          **Underlying inflation against expectations.** Core PCE, excluding
+          food and energy, against long-run expectations: where inflation
+          starts relative to the anchor. Core rather than the trimmed mean,
+          which drops each month's largest price moves and so would strip out
+          a shock such as tariffs; core keeps them in, which matters when the
+          question is whether such a shock spreads. On its own the trimmed mean
+          predicted the next three years slightly better (+0.53 against +0.49,
+          1971-2023); the model as a whole did slightly better on core. The most short-term of the three: such gaps tend to close
+          within a couple of years. The anchor: a month is confirmed once the
+          PCE report is out.
+
+      - id: breakeven_5y5y
+        reads:
+          high: "Markets expected higher inflation five to ten years out."
+          low: "Markets expected lower inflation five to ten years out."
+        group: anchoring
+        label: 5-year inflation expectations, 5 years ahead
+        source: {series: T5YIFR}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 2.3, scale: 0.35}
+        direction: 1
+        absolute_level: true
+        weight: 0.0833333
+        why: >-
+          **5Y5Y inflation expectations.** The market's view of inflation five
+          to ten years out, past any cycle: where a de-anchoring would show
+          first in prices.
+
+      - id: cleveland_10y
+        reads:
+          high: "Inflation expected over the next ten years sat above target."
+          low: "Inflation expected over the next ten years sat below target."
+        group: anchoring
+        label: Cleveland Fed 10-year expected inflation
+        source: {series: EXPINF10YR}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 2.0, scale: 0.4}
+        direction: 1
+        absolute_level: true
+        weight: 0.0833333
+        why: >-
+          **10-year expected inflation.** A model blending Treasury yields,
+          inflation swaps and surveys, against the 2% target.
+
+      - id: inflation_risk_premium
+        reads:
+          high: "Investors paid more to insure against inflation: less sure the anchor would hold."
+          low: "Investors paid little to insure against inflation: confident it would stay low."
+        group: anchoring
+        label: Inflation risk premium, 10 year
+        source: {series: INFRISKPREM}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.41, scale: 0.07}
+        direction: 1
+        absolute_level: true
+        weight: 0.0833333
+        why: >-
+          **Inflation risk premium.** What investors pay to insure against
+          inflation surprises: it rises when they are less sure the anchor will
+          hold.
+
+  monetary:
+    label: Monetary stance
+    description: >-
+      How tight policy is: whether rates are squeezing the economy, read from
+      the yield curve, how far the Fed has raised rates over three years, and
+      the real rate against neutral. Tight policy slows housing, investment
+      and credit with a lag of a year or two, so stance carries the timing of
+      a slowdown. On its own it does not say whether the slowdown brings
+      inflation down; that is credibility. Before the 2001 and 2008 hard
+      landings it read tight (+0.40 in June 2006, with fed funds up 1.3
+      points a year and the curve flat).
+    signpost:
+      low: {label: Dovish, tone: neutral, phrase: policy is loose}
+      high: {label: Hawkish, tone: neutral, phrase: policy is tight}
+      mid: {phrase: policy is close to neutral}
+    indicators:
+      - id: yield_curve
+        reads:
+          high: "The curve was flat or inverted: markets expected the Fed to cut, usually because policy is tight enough to slow the economy."
+          low: "The curve was steep: markets expected rates to rise from low levels, so policy was still easy."
+        label: 10-year Treasury yield less fed funds
+        source:
+          expr: "DGS10 - FEDFUNDS"
+          series: [DGS10, FEDFUNDS]
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 1.6, scale: 1.24}
+        direction: -1
+        weight: 0.3334
+        why: >-
+          **The yield curve.** The 10-year yield is roughly the market's
+          forecast of short rates over the next decade. Below fed funds, the
+          market expects the Fed to cut, usually because it has tightened
+          enough to slow the economy, and banks that borrow short and lend long
+          tighten credit. Inverted reads as tight. Inversions came before 2001
+          and 2008 (the 10-year 0.43 points below fed funds in June 2000, 0.12
+          above in June 2006, both before hard landings); the one from 2022,
+          1.31 points below by December 2023, did not end in recession.
+
+      - id: hiking_pace_3y
+        reads:
+          high: "The Fed had been raising rates, and hikes keep squeezing housing, investment and credit for a year or two after the last one."
+          low: "The Fed had cut rates, an easing still working through."
+        label: Change in fed funds over three years, per year
+        source: {series: FEDFUNDS}
+        transform: diff_36m_ann
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.9}
+        direction: 1
+        weight: 0.3333
+        why: >-
+          **How hard the Fed has tightened.** Policy works with long lags, so a
+          large cumulative hike keeps squeezing housing, investment and credit
+          for a year or two after the last move, and big cycles have usually
+          overshot. The 2004-06 cycle, 1% to 5.25%, read 1.26 points a year by
+          June 2006 and came before 2008; the 1994 cycle, 0.75 a year by June
+          1995, ended softly.
+
+      - id: real_rate_gap
+        reads:
+          high: "The real rate sat above neutral, so policy was restraining demand."
+          low: "The real rate sat below neutral, so policy was adding to demand."
+        label: Real fed funds less the neutral rate
+        source:
+          expr: "FEDFUNDS - core_pce_yoy - neutral_rate"
+          series: [FEDFUNDS, PCEPILFE, SEPLR, HLWRSTAR]
+          derived:
+            core_pce_yoy: {series: PCEPILFE, transform: yoy_pct}
+            neutral_sep: {expr: "SEPLR - 2"}
+            neutral_rate: {first_of: [neutral_sep, HLWRSTAR]}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 1.52}
+        direction: 1
+        weight: 0.3333
+        carry_forward_periods: 6
+        release: PCE report
+        why: >-
+          **The real rate against neutral.** Policy restrains only when the
+          real rate sits above neutral, the rate that neither speeds up nor
+          slows the economy. Neutral is the FOMC's longer-run median less 2%
+          from 2012, the New York Fed's one-sided Holston-Laubach-Williams
+          estimate before; both are uncertain by a point or more. 0.89 points
+          above neutral in June 2000, before the 2001 recession; 5.6 points
+          below in December 2021, with the Fed at zero and inflation near 5%.
+
+  credibility:
+    label: Monetary credibility
+    description: >-
+      Whether the Fed's commitment to 2% is believed: its record against
+      target, how steady inflation has been, whether forecasters agree, and
+      whether the rate keeps up with what inflation calls for. It decides what
+      a slowdown does to inflation. Believed, wage and price setters expect
+      inflation to come back, so weaker demand pulls it down: a hard landing.
+      Not believed, they build past inflation into pay and prices, so it stays
+      high as growth weakens: stagflation. In September 1979 stance read +0.90
+      and credibility -1.00, and stagflation followed; in June 2006 stance
+      read +0.40 and credibility -0.02, and a hard landing followed, with
+      inflation below expectations.
+    signpost:
+      low: {label: Losing credibility, tone: risk, phrase: the Fed's credibility is slipping}
+      high: {label: Credible, tone: good, phrase: the Fed's commitment to 2% is believed}
+      mid: {phrase: the Fed's credibility is about average}
+    indicators:
+      - id: taylor_gap
+        reads:
+          high: "Rates sat above what inflation and slack called for: a Fed ahead of the curve."
+          low: "Rates sat below what inflation and slack called for: a Fed behind the curve."
+        label: Fed funds less the Taylor rule rate
+        source:
+          expr: "FEDFUNDS - taylor_rate"
+          series: [FEDFUNDS, PCEPILFE, UNRATE, NROU, SEPLR, HLWRSTAR]
+          derived:
+            core_pce_yoy: {series: PCEPILFE, transform: yoy_pct}
+            neutral_sep: {expr: "SEPLR - 2"}
+            neutral_rate: {first_of: [neutral_sep, HLWRSTAR]}
+            output_gap: {expr: "2 * (NROU - UNRATE)"}
+            taylor_rate:
+              expr: "neutral_rate + core_pce_yoy + 0.5 * (core_pce_yoy - 2) + 0.5 * output_gap"
+              floor: 0.125
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.98}
+        direction: 1
+        weight: 0.25
+        release: PCE report
+        carry_forward_periods: 6
+        why: >-
+          **Actual against the Taylor rule.** The Taylor rule sets the rate a
+          Fed committed to 2% would charge, given inflation and slack. Held well
+          below it, the Fed is behind the curve: it is tolerating inflation,
+          and people who see that build higher inflation into pay and prices.
+          Above it, the Fed is ahead of the curve and its commitment is plain.
+          The current gap rather than its three-year average: it reads faster
+          and predicts inflation better. In December 2021 fed funds sat 7.8
+          points below the rule, at zero with core inflation near 5%; in June
+          1981, under Volcker, 4.5 points above it.
+
+      - id: target_miss_rate
+        reads:
+          high: "Inflation had rarely missed target, so the Fed was credible."
+          low: "Inflation had often missed target, wearing down the Fed's credibility."
+        label: Share of the last 36 months off target
+        source: {series: PCEPILFE}
+        transform: off_target_share_36m
+        unit: "%"
+        normalize: {method: gap, center: 42.8, scale: 30.7}
+        direction: -1
+        weight: 0.25
+        why: >-
+          **Inflation against target, hit rate**, as its complement: the share
+          of the last three years with core inflation outside 1.5-2.5%. A Fed
+          that keeps inflation near target earns the belief that it will again,
+          so when demand weakens, wage and price setters expect inflation to
+          fall, and it does. A long run of misses teaches them the opposite.
+          Off target in 8% of months by June 2006, before a slowdown that
+          pulled inflation below expectations; in 92% by December 2023 and in
+          every month by December 2024.
+
+      - id: inflation_volatility
+        reads:
+          high: "Inflation had not lurched upward, which makes the anchor easy to believe."
+          low: "Inflation had lurched upward, which makes the anchor harder to believe."
+        label: Inflation upswings, 36 months
+        source: {series: PCEPILFE}
+        transform: up_vol_36m
+        unit: "pp"
+        # Centre and scale: the mean and standard deviation of the measure,
+        # 1968-2023 (set 19 November 2026).
+        normalize: {method: gap, center: 0.388, scale: 0.211}
+        direction: -1
+        weight: 0.25
+        why: >-
+          **Inflation upswings**: how hard core inflation's yearly rate lurched
+          upward over the last three years, in percentage points; falls count
+          as zero. Inflation breaking upward makes the anchor look fragile, so
+          wage and price setters lean on recent inflation, and when demand
+          weakens inflation stays up. A fall is the central bank delivering,
+          so it costs nothing: the measure read 0.16 in October 1983, after
+          Volcker's disinflation, where plain volatility read the same months
+          as the least stable on record. 0.80 in mid-1974, after which core
+          inflation ran 2.6 points above expectations for three years; 0.84 in
+          June 2022, against 0.24 in June 2019. Counted both ways until
+          November 2026; the call's grade held (71% to 70% held out).
+
+      - id: forecaster_disagreement
+        reads:
+          high: "Forecasters agreed on inflation, a sign the anchor held."
+          low: "Forecasters disagreed on inflation, a sign the anchor was in doubt."
+        label: Forecaster disagreement on inflation
+        source: {series: SPFDISP}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.68, scale: 0.21}
+        direction: -1
+        weight: 0.25
+        carry_forward_periods: 2
+        why: >-
+          **Forecaster disagreement on inflation**: the spread between
+          professional forecasters' inflation forecasts, in percentage points.
+          When the anchor holds, forecasters agree that inflation will head
+          back toward target, whatever it is today; when it slips, their
+          forecasts fan out, and a shock can move expectations, so a slowdown
+          is less likely to pull inflation down. 1.5 points in September 1979,
+          after which inflation ran 1.7 points above expectations and growth
+          2.2 points below potential for three years, a stagflation; 0.4 points
+          in June 2019.
+
+  fiscal:
+    label: Fiscal spending
+    description: >-
+      Whether the budget is adding to demand, and how much of it goes to
+      investment. A widening deficit puts spending in people's hands now, so
+      growth picks up first and inflation follows a year or so later; spending
+      tilted toward investment adds to capacity, which lifts growth for longer
+      without as much inflation. In the year to December 2020 the primary
+      deficit widened by 10.7 points of GDP, and inflation ran above
+      expectations over the next three years.
+    signpost:
+      low: {label: Restrictive, tone: neutral, phrase: fiscal spending is restrictive}
+      high: {label: Supportive, tone: neutral, phrase: fiscal spending is supportive}
+      mid: {phrase: fiscal spending is roughly neutral}
+    # Two blocks. One driver with debt sustainability until 5 November 2026.
+    # Its growth signal overlaps the growth driver's slack, so it takes a
+    # quarter weight in the regime call (config/regimes_v2.yml).
+    groups:
+      impulse:
+        label: Impulse
+        description: Whether fiscal policy is adding to demand, read three ways.
+      composition:
+        label: Composition
+        description: How much of federal spending goes to investment rather than consumption and transfers.
+    indicators:
+      - id: capb_3y_change
+        reads:
+          high: "The budget, adjusted for the cycle, had loosened: policy added to demand."
+          low: "The budget, adjusted for the cycle, had tightened: policy took demand out."
+        group: impulse
+        label: Cyclically adjusted primary balance, three-year change (loosening +)
+        source: {series: OECD_CAPB}
+        transform: diff_36m_ann
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.80}
+        direction: -1
+        weight: 0.20
+        carry_forward_periods: 2
+        why: >-
+          **Fiscal impulse, adjusted for the cycle.** The primary balance is
+          revenue less non-interest spending; the OECD strips out what the
+          business cycle does to it on its own (tax receipts falling and
+          benefits rising in a downturn), leaving the part set by policy. A
+          falling balance means policy is adding to demand. Read as the change
+          over three years, per year.
+
+      - id: outlays_vs_receipts
+        reads:
+          high: "Spending had grown faster than revenue, widening the deficit and adding to demand."
+          low: "Revenue had grown faster than spending, narrowing the deficit and taking demand out."
+        group: impulse
+        label: Federal outlays growth less receipts growth, three years
+        source:
+          expr: "outlays_growth - receipts_growth"
+          series: [MTSRECEIPTS, MTSOUTLAYS]
+          derived:
+            receipts_12m: {series: MTSRECEIPTS, transform: sum_12m}
+            outlays_12m: {series: MTSOUTLAYS, transform: sum_12m}
+            receipts_growth: {series: receipts_12m, transform: pct_change_3y_ann}
+            outlays_growth: {series: outlays_12m, transform: pct_change_3y_ann}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 4.98}
+        direction: 1
+        weight: 0.20
+        release: Monthly Treasury Statement
+        why: >-
+          **Revenue against expenditure trajectory.** Annualized growth of
+          federal spending over three years less that of revenue. Spending
+          outrunning revenue widens the deficit and adds to demand; revenue
+          outrunning spending, as with higher tariffs or tax receipts, takes
+          demand out.
+
+      - id: fiscal_impulse
+        reads:
+          high: "The primary deficit had widened over the past year, adding to demand now."
+          low: "The primary deficit had narrowed over the past year, taking demand out."
+        group: impulse
+        label: Primary balance, change over a year (loosening +)
+        source:
+          expr: "(balance_12m + interest_12m) / GDPNOM * 100"
+          series: [MTSBAL, MTSNETINT, GDPNOM]
+          derived:
+            balance_12m: {series: MTSBAL, transform: sum_12m}
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+        transform: diff_12m
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 1.59}
+        direction: -1
+        weight: 0.20
+        release: Monthly Treasury Statement
+        why: >-
+          **Fiscal impulse, over one year.** Demand responds to the change in
+          the deficit, not its size: a budget that adds more this year than
+          last puts extra spending in people's hands now, and a shrinking
+          deficit takes it out even if the deficit stays large. So growth moves
+          first and inflation about a year to eighteen months later (+0.28 with
+          the next year's growth gap, +0.24 with inflation a year to eighteen
+          months on, 1981-2023). The primary balance leaves out interest, which
+          past borrowing sets rather than this year's choices. The fastest of
+          the three impulse readings, and not adjusted for the cycle: receipts
+          fall and benefits rise in a downturn, so part of a widening is the
+          slump itself. The balance fell 10.7 points of GDP in the year to
+          December 2020 and rose 7.3 in the year to June 2022, as the aid ran
+          out.
+
+      - id: federal_investment_share
+        reads:
+          high: "The budget had tilted toward investment, which adds to capacity."
+          low: "The budget had tilted away from investment."
+        group: composition
+        label: Federal investment, % of non-interest spending, against its 10-year average
+        source:
+          expr: "FEDGROSSINV / (FED_CONSUMPTION + FEDGROSSINV + FED_BENEFITS + FED_GRANTS + FED_SUBSIDIES) * 100"
+          series: [FEDGROSSINV, FED_CONSUMPTION, FED_BENEFITS, FED_GRANTS, FED_SUBSIDIES]
+        transform: dev_10y
+        unit: "pp"
+        # Centered on the gap's own 1985-2019 average, like every other
+        # indicator: the share falls over time, so it sat below its trailing
+        # ten-year average in 82% of those months, and a center of 0 scored
+        # it about -0.5 on average whatever policy did.
+        normalize: {method: gap, center: -0.76, scale: 1.35}
+        direction: 1
+        weight: 0.40
+        carry_forward_periods: 2
+        why: >-
+          **What the money is spent on.** Investment (infrastructure, R&D,
+          equipment) adds to the economy's capacity, and tends to carry a
+          higher multiplier than consumption and transfers. A budget tilting
+          toward investment should lift long-run growth. Read against its own
+          ten-year average: the share has fallen from about 20% in the 1960s to
+          under 7%, so against a fixed norm it would read low every year
+          whatever policy did. As it trends down it usually sits about 0.8
+          points below that average, so that is the norm. Above its recent
+          average, the following
+          decade's productivity growth has tended to run above trend too
+          (+0.17), a modest link.
+
+  debt:
+    label: Debt sustainability
+    description: >-
+      Whether the public debt can be carried without squeezing the budget:
+      whether borrowing costs run below the growth the economy can be expected
+      to deliver, whether the budget does enough to hold the debt ratio
+      steady, how heavy the interest bill is against revenue, and how fast old
+      cheap debt is repricing at today's rates.
+      When borrowing costs more than growth, the debt ratio rises unless the
+      budget runs a surplus, and a rising interest bill leaves less room for
+      everything else. A government in that position either tightens, which
+      slows growth, or leans on the central bank to keep rates low, which
+      lets inflation run. It read +0.99 in December 2020, with the 10-year
+      yield below 1%, and -0.60 by September 2026 as the debt rolled over at
+      higher rates. One driver with fiscal spending until 5 November 2026:
+      the two move apart (-0.06 across months since 1968), and averaged, a
+      budget adding to demand (+0.13 in September 2026) read as mildly
+      restrictive.
+    signpost:
+      low: {label: Unsustainable, tone: risk, phrase: the debt is getting harder to carry}
+      high: {label: Sustainable, tone: good, phrase: the debt is easy to carry}
+      mid: {phrase: the debt is about as easy to carry as usual}
+    # A quarter weight in the regime call, as is fiscal spending, so fiscal
+    # policy keeps the half weight it had as one driver (config/regimes_v2.yml).
+    # r - g takes 40%, the others 20% each: it is the one reading back to 1968
+    # (the others start in December 1980), and a driver needs 40% of its
+    # weight present to be scored (src/outlook.py, MIN_COVERAGE), so less
+    # would drop 1968-80 from the run-ups the positions are learned from.
+    indicators:
+      - id: forward_r_minus_g
+        reads:
+          high: "Borrowing cost less than expected growth, so the debt ratio could fall on its own."
+          low: "Borrowing cost more than expected growth, so the debt ratio rises unless the budget is in surplus."
+        label: 10-year yield less expected nominal growth (low +)
+        source:
+          expr: "DGS10 - expected_growth"
+          series: [DGS10, HLW_TREND_G, SPFCPI10_LONG, FRBUS_PTR]
+          optional: [FRBUS_PTR]
+          derived:
+            ptr_survey: {expr: "FRBUS_PTR - 0.09"}
+            expected_inflation: {first_of: [SPFCPI10_LONG, ptr_survey]}
+            expected_growth: {expr: "HLW_TREND_G + expected_inflation - 0.3"}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 1.59}
+        direction: -1
+        absolute_level: true
+        weight: 0.40
+        carry_forward_periods: 2
+        why: >-
+          **Trajectory of the debt stock (r − g), looking forward.** What new
+          borrowing costs (the 10-year yield) against the nominal growth the
+          economy can be expected to deliver: the New York Fed's trend growth
+          plus forecasters' ten-year CPI, less 0.3 for CPI running above the
+          GDP price index. Below zero the debt ratio can fall without being
+          repaid; above it, it rises unless the budget is in primary surplus.
+          Forward-looking on both sides, so neither old cheap debt nor a burst
+          of inflation flatters it.
+
+      - id: repricing_drift
+        reads:
+          high: "The interest bill was barely rising as the debt rolled over."
+          low: "The interest bill was rising as the debt rolled over at higher rates, squeezing the budget."
+        label: Rise in the interest bill as the debt rolls over, % of GDP a year (low +)
+        source:
+          expr: "rolls_per_year * repricing_gap * debt_share"
+          series: [AVGMAT_PRIV, DGS5, MTSNETINT, DEBTPUB, GDPNOM]
+          derived:
+            # Average maturity arrives about three months late and moves
+            # slowly, so it is carried rather than leaving the latest months blank.
+            maturity: {series: AVGMAT_PRIV, fill: 4}
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+            eff_rate: {expr: "interest_12m / DEBTPUB * 100"}
+            rolls_per_year: {expr: "12 / maturity"}
+            repricing_gap: {expr: "DGS5 - eff_rate"}
+            debt_share: {expr: "DEBTPUB / GDPNOM"}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.12}
+        direction: -1
+        weight: 0.20
+        release: Treasury Bulletin
+        why: >-
+          **Debt repricing.** The government pays an average of past coupons
+          on its debt, not today's yields. Each year about 12 / (average
+          maturity in months) of it rolls over at market rates, so the interest
+          bill drifts toward the 5-year yield. This is how much that drift adds
+          to interest a year, as a share of GDP. A bill set to rise squeezes the
+          budget and has come before weaker growth.
+
+      - id: primary_balance_gap
+        reads:
+          high: "The budget was running ahead of what holds the debt ratio steady, so the ratio was set to fall."
+          low: "The budget was short of what holds the debt ratio steady, so the ratio was set to rise."
+        label: Primary balance less the debt-stabilizing balance, % of GDP
+        source:
+          expr: "primary_balance - r_minus_g * debt_share"
+          series: [MTSBAL, MTSNETINT, GDPNOM, DEBTPUB, DGS10, HLW_TREND_G, SPFCPI10_LONG, FRBUS_PTR]
+          optional: [FRBUS_PTR]
+          derived:
+            balance_12m: {series: MTSBAL, transform: sum_12m}
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+            primary_balance: {expr: "(balance_12m + interest_12m) / GDPNOM * 100"}
+            ptr_survey: {expr: "FRBUS_PTR - 0.09"}
+            expected_inflation: {first_of: [SPFCPI10_LONG, ptr_survey]}
+            expected_growth: {expr: "HLW_TREND_G + expected_inflation - 0.3"}
+            r_minus_g: {expr: "DGS10 - expected_growth"}
+            debt_share: {expr: "DEBTPUB / GDPNOM"}
+        transform: level
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 2.58}
+        direction: 1
+        absolute_level: true
+        weight: 0.20
+        carry_forward_periods: 2
+        release: Monthly Treasury Statement
+        why: >-
+          **Whether the budget holds the debt ratio steady.** Each year
+          interest against growth pushes the debt ratio by about (r − g) ×
+          debt/GDP, and the primary balance (the budget before interest) pushes
+          against it. So the ratio holds steady when the primary balance equals
+          (r − g) × debt/GDP; this is the actual balance less that level. r − g
+          alone says whether growth can erode the debt; this adds whether the
+          budget lets it, at the size the debt has reached. Below zero, the
+          debt ratio is set to rise, and a government in that position either
+          tightens later, slowing growth, or leans on low rates, letting
+          inflation run. Read as a level against zero, a steady debt ratio,
+          which is an anchor rather than a norm. In December 2009 it read −8.8
+          points of GDP, and the debt ratio rose 8.0 points over the next
+          year; +4.8 in December 2000; −3.4 in September 2026, when holding the
+          ratio steady took a primary surplus of 0.6% of GDP and the budget ran
+          a deficit of 2.9%.
+
+      - id: interest_to_revenue
+        reads:
+          high: "Interest took a small share of federal revenue, leaving room in the budget."
+          low: "Interest took a large share of federal revenue, squeezing the rest of the budget."
+        label: Net interest, % of federal revenue (low +)
+        source:
+          expr: "interest_12m / receipts_12m * 100"
+          series: [MTSNETINT, MTSRECEIPTS]
+          derived:
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+            receipts_12m: {series: MTSRECEIPTS, transform: sum_12m}
+        transform: level
+        unit: "%"
+        normalize: {method: gap, center: 12.49, scale: 3.85}
+        direction: -1
+        absolute_level: true
+        weight: 0.20
+        release: Monthly Treasury Statement
+        why: >-
+          **How heavy the interest bill already is.** The share of each
+          dollar of federal revenue that goes to interest, the affordability
+          measure rating agencies watch. The higher it runs, the less room the
+          budget has for anything else and the harder it is to absorb a
+          recession or a rise in rates, so the pressure to tighten, or to lean
+          on low rates, builds. Debt repricing reads how fast the bill is
+          rising; this reads how heavy it is. Read as a level against its
+          1980-2019 average, 12.5%: it is the weight of the bill that matters,
+          not whether it rose this year. 18.1% in December 1992, 8.5% in
+          December 2021 with rates near zero, and 19.5% in September 2026, just
+          below July's 19.8%, the highest since the series starts in 1980.
+
+  reforms:
+    label: Reforms and industrial policy
+    description: >-
+      Whether the policy environment is turning more or less friendly to
+      long-run growth: institutions, regulation, how predictable policy is,
+      and industrial policy (tariffs and public research).
+    signpost:
+      low: {label: Reactive / limited, tone: risk, phrase: the policy environment is turning against long-run growth}
+      high: {label: Proactive / extensive, tone: good, phrase: the policy environment is turning toward long-run growth}
+      mid: {phrase: the policy environment is roughly unchanged}
+    # Four blocks: institutions, regulation and policy uncertainty a fifth
+    # each, industrial policy two fifths (tariffs and public research, a fifth
+    # each). Regulation splits its fifth three ways: RegData, Fraser and the
+    # World Justice Project.
+    # The long-run part of the model, kept by design: together they go with
+    # faster productivity over the following decade, and run the wrong way for
+    # the three-year call, so the driver takes half weight there
+    # (config/regimes_v2.yml). Trade policy uncertainty was dropped in October
+    # 2026: policy uncertainty already rose with each trade war (2018-19,
+    # 2025), and the tariff rate reads what was done; the grade held (69% to 68% held out,
+    # 64% in real time). Policy uncertainty reads the tax and regulation indexes
+    # since November 2026: 71% held out with either, 65% in real time.
+    groups:
+      institutions:
+        label: Institutions
+        description: Whether the rule of law and the quality of government are improving or slipping.
+      regulation:
+        label: Regulation
+        description: Whether federal rules are accumulating faster or slower than usual, how burdensome they feel, and how fairly they are enforced.
+      uncertainty:
+        label: Policy uncertainty
+        description: How unpredictable economic policy is.
+      industrial:
+        label: Industrial policy
+        description: Whether tariffs are rising, and whether federal non-defense R&D is growing as a share of the economy.
+    indicators:
+      - id: governance_change
+        reads:
+          high: "The rule of law and the quality of government had improved."
+          low: "The rule of law and the quality of government had slipped, which makes long-lived investment riskier."
+        group: institutions
+        label: World Bank governance score, five-year change
+        source:
+          expr: "(WGI_RL + WGI_RQ + WGI_GE + WGI_CC) / 4"
+          series: [WGI_RL, WGI_RQ, WGI_GE, WGI_CC]
+        transform: diff_5y
+        unit: "pts"
+        normalize: {method: gap, center: 0.0, scale: 0.127}
+        direction: 1
+        weight: 0.20
+        carry_forward_periods: 2
+        release: World Bank
+        why: >-
+          **Institutions.** The average of the World Bank's scores for rule of
+          law, regulatory quality, government effectiveness and control of
+          corruption. Long-lived investment pays only if contracts hold and
+          rules stay predictable; when those slip, firms ask a higher return or
+          invest less, and productivity follows over years rather than
+          quarters. Read as the five-year change because the US level has
+          drifted down since the late 1990s and would otherwise score the
+          decade. Built from surveys of firms, households and experts, so it is
+          perception, and a news cycle can move it. Read from 2001, when the
+          first five-year change exists, and published the following autumn.
+          Over the five years to 2007 it fell 0.32 points, and 0.23 to 2025; it
+          was flat through 2014-18. It goes with the following decade's
+          productivity (+0.67, trend removed), but on only 14 years of
+          outcomes, so the case rests on what it measures.
+
+      - id: regulation_growth
+        reads:
+          high: "Regulation had grown more slowly than usual."
+          low: "Regulation had grown faster than usual, adding costs and deterring entry."
+        group: regulation
+        label: Restrictions in the Code of Federal Regulations, 5-year growth (slower +)
+        source: {series: REGDATA}
+        transform: pct_change_5y_ann
+        unit: "%"
+        normalize: {method: gap, center: 1.39, scale: 0.76}
+        direction: -1
+        weight: 0.0666667
+        carry_forward_periods: 2
+        release: QuantGov RegData
+        why: >-
+          **Regulatory changes.** RegData counts the words that bind ("shall",
+          "must", "may not", "prohibited", "required") across the whole Code of
+          Federal Regulations each year. Rules raise costs, deter entry and slow
+          the shift of resources toward productive firms; restrictions growing
+          more slowly than usual reads as reform. Counted by year, so the latest
+          year arrives the following year.
+
+      - id: regulation_score
+        reads:
+          high: "Doing business had got easier."
+          low: "Doing business had got harder."
+        group: regulation
+        label: Fraser business regulation score, 5-year change (lighter +)
+        source: {series: FRASER_BUSREG, start: "2001-01-01"}
+        transform: diff_5y
+        unit: "pts"
+        normalize: {method: gap, center: 0.0, scale: 0.378}
+        direction: 1
+        weight: 0.0666667
+        carry_forward_periods: 3
+        release: Fraser Institute
+        why: >-
+          **Ease of doing business.** The Fraser Institute's score for
+          business regulation, 0 to 10: administrative burden, bureaucracy
+          costs, the cost of starting a business, licensing and tax
+          compliance, partly from executive surveys. The nearest long-running
+          stand-in for ease of doing business. It scores how burdensome rules
+          feel, where RegData counts them, so the two are averaged. Read from
+          2001, when the method changed, and published about two years late.
+
+      - id: regulatory_enforcement
+        reads:
+          high: "Rules had come to be enforced more fairly and predictably."
+          low: "Rules had come to be enforced less fairly and predictably, which makes them harder to plan around."
+        group: regulation
+        label: World Justice Project regulatory enforcement, three-year change
+        source: {series: WJP_REG}
+        transform: diff_3y
+        unit: "pts"
+        normalize: {method: gap, center: 0.0, scale: 0.023}
+        direction: 1
+        weight: 0.0666666
+        carry_forward_periods: 2
+        release: World Justice Project
+        why: >-
+          **How fairly rules are enforced.** Firms plan around how a rule will
+          be applied, not only around how many rules there are: enforcement
+          that is predictable and free of improper influence lets them commit
+          to long-lived projects, while arbitrary or captured enforcement
+          raises the return they ask and favors incumbents. RegData counts
+          rules and Fraser scores their burden; this reads their enforcement,
+          from household and expert surveys, so it repeats neither (+0.33 with
+          the regulation block, +0.71 with the World Bank score). Read as the
+          three-year change. Annual from 2013 with no 2017 edition, so it
+          reads from 2016; each edition is out within the year. It fell 0.037
+          points in the three years to 2026, the largest three-year fall since
+          the index began.
+
+      - id: policy_uncertainty
+        reads:
+          high: "Policy uncertainty was low, so firms had less reason to hold back investment."
+          low: "Policy uncertainty was high, so firms tend to delay investment and hiring."
+        group: uncertainty
+        label: Tax and regulation policy uncertainty, 12-month average (low +)
+        # The average of Baker, Bloom and Davis's tax and regulation indexes,
+        # since November 2026; the headline index before. The headline also
+        # counts the Fed, wars and health care, and forecasters' disagreement
+        # about inflation and government spending, which is uncertainty about
+        # outcomes rather than policy. Removing the business cycle was tried
+        # and not adopted: it halves the wrong-way link with the next three
+        # years' growth but strengthens the one with inflation, because the
+        # 2020 spike outran the rise in unemployment.
+        source:
+          expr: "(EPU_TAX + EPU_REG) / 2"
+          series: [EPU_TAX, EPU_REG]
+        transform: mean_12m
+        unit: "index"
+        normalize: {method: gap, center: 104.78, scale: 38.18}
+        direction: -1
+        weight: 0.20
+        absolute_level: true
+        release: Baker, Bloom and Davis
+        why: >-
+          **Policy uncertainty.** When tax and regulatory policy is
+          unpredictable, firms delay investment and hiring until it clears,
+          because a plant or a hire is costly to reverse (Baker, Bloom and
+          Davis). Less investment now means less capital and slower
+          productivity later. Read from newspaper articles on policy
+          uncertainty that also mention taxes or regulation, the policies most
+          tied to long-run investment. It still rises in recessions and
+          crises. Read as a level against its 1985-2019 average: it is how
+          much uncertainty there is that holds investment back, not whether
+          it is rising. The 12-month average was 184 at the end of 2012, with
+          the fiscal cliff and the expiring tax cuts, against a norm of 105;
+          in October 2026 it is 388, almost twice anything before 2020.
+
+      - id: tariff_rate_change
+        reads:
+          high: "Tariffs had fallen, lowering prices and input costs."
+          low: "Tariffs had risen, raising prices and input costs."
+        group: industrial
+        label: Effective tariff rate, change over three years (falling +)
+        source:
+          expr: "CUSTOMS / (GOODS_IMPORTS_SHARE / 100 * GDPNOM) * 100"
+          series: [CUSTOMS, GOODS_IMPORTS_SHARE, GDPNOM]
+        transform: diff_36m_ann
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.148}
+        direction: -1
+        weight: 0.20
+        carry_forward_periods: 2
+        why: >-
+          **Trade policy.** Customs duties as a share of goods imports,
+          the tariff actually paid. Tariffs pass through to US prices, raise
+          input costs and shield weak firms (Amiti, Redding and Weinstein).
+          Over the next three years a rising rate has gone with higher
+          inflation; the long-run case rests on the economics.
+
+      - id: public_rnd_change
+        reads:
+          high: "Federal research spending had risen as a share of GDP, which raises productivity over time."
+          low: "Federal research spending had fallen as a share of GDP."
+        group: industrial
+        label: Federal non-defense R&D, % of GDP, change over five years
+        source:
+          expr: "FED_RND / GDPNOM * 100"
+          series: [FED_RND, GDPNOM]
+        transform: diff_5y
+        unit: "pp"
+        normalize: {method: gap, center: 0.0, scale: 0.05}
+        direction: 1
+        weight: 0.20
+        carry_forward_periods: 2
+        why: >-
+          **Public research.** Non-defense federal R&D feeds private
+          innovation and raises productivity, but slowly: the effect builds over
+          8 to 15 years (Fieldhouse and Mertens).
+

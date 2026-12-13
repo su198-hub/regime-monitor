@@ -1,0 +1,721 @@
+# US indicator set, v0.2
+#
+# Every indicator belongs to exactly one driver and carries an explicit weight
+# and a reason. If you can't write the reason, the indicator doesn't belong.
+#
+# normalize methods:
+#   zscore  - rolling z-score over `window` months. Use when "unusual" is the
+#             thing you care about and there is no economically meaningful level.
+#   gap     - (value - center) / scale, clipped by the engine. Use whenever a
+#             level has meaning: 2% target, long-run average utilization, r*.
+#             Prefer this. A z-score tells you rare; a gap tells you tight.
+#
+# direction: +1 if a high value means the driver is "hot", -1 if inverted.
+#
+# anchor: true marks hard data a month cannot be confirmed without. Until an
+# anchor has reported, the month can only be read provisionally. `release`
+# names the publication users wait for, shown on the dashboard.
+#
+# carry_forward_periods on an indicator overrides the meta default for its
+# inputs, for estimates that are revised rarely.
+#
+# signpost: display only, for the signpost chart. `low` and `high` name the
+# ends of the -1 and +1 scale; tone is risk or good. `reverse: true` draws +1
+# on the left without touching the score itself.
+#
+# v0.2 added timely indicators at small weights, so the latest month can be read
+# before the slow releases. v0.3 balances that with longer-horizon inputs — oil
+# inventories against their own five-year average, the equity risk premium, r
+# minus g — because a regime lasts years and a monitor built only of fast data
+# reports what just happened. meta.horizons says which is which, and a long
+# input enters as a change, a spread or a deviation from trend unless it is
+# marked absolute_level, for the few whose level is the point.
+
+meta:
+  region: US
+  base_frequency: M
+  # Read by the dashboard and the methodology page, so each framework
+  # describes itself.
+  sign: positive means hot, tight or restrictive
+  framework_note: >-
+    Policy is split into monetary and fiscal, because the two often pull in
+    opposite directions and regimes differ on each.
+  history_start: "1970-01-01"
+  # Quarterly and annual inputs hold their last value until the next release,
+  # for at most this many of their own periods (2 = six months for quarterly,
+  # two years for annual). Beyond that the input counts as missing, so a
+  # discontinued series drops out rather than freezing a driver.
+  carry_forward_periods: 2
+  # Ragged edge. A driver is confirmed in a month only if at least this share
+  # of the weight of its already-started indicators has reported, and every
+  # started anchor has reported.
+  min_reported_share: 0.6
+  # Provisional reading for months not yet confirmed. Indicators not yet
+  # released for the month carry their latest score for at most `fill_months`,
+  # and a month is shown only once at least `min_reported_share` of the weight
+  # across all drivers has reported for it.
+  provisional:
+    fill_months: 2
+    min_reported_share: 0.5
+
+  # How far ahead each indicator is really looking. The monitor is a monthly
+  # nowcast, but a regime is not a month, so every driver carries something
+  # slower than the news:
+  #
+  #   short   turns within weeks to a quarter. Fast, noisy, and what makes the
+  #           provisional reading possible at all.
+  #   medium  a business-cycle horizon, one to three years.
+  #   long    structural or a market's multi-year view. A price like the 5y5y
+  #           breakeven or the equity risk premium is long-horizon in content
+  #           while trading daily, which is the combination worth having.
+  #
+  # Long and medium inputs enter as a change, a spread, or a deviation from
+  # their own trend, because a raw level against a fixed center scores which
+  # decade it is rather than what is happening. The exception is marked
+  # `absolute_level: true` on the indicator: an inflation expectation against
+  # the 2% target is meant to be read as a level, since the target is a policy
+  # commitment rather than an average that drifts.
+  horizons:
+    short: [umich_1y]
+    medium: [real_pce_yoy, unemployment_gap, wage_growth_yoy, capacity_utilisation,
+            vacancies_per_unemployed, unit_labour_costs_yoy,             taylor_gap, balance_sheet_impulse, fiscal_impulse, core_capex_orders_yoy, real_nonres_investment_yoy, excess_bond_premium,
+            retail_vs_staples, forecaster_disagreement, primary_balance_3y,
+            hy_spread_change]
+    long: [locked_in_refinancing, energy_capex_revision, cbo_lfpr_revision, breakeven_5y5y, spf_long_run, spf_cpi_revision, spf_growth_revision,
+          inflation_risk_premium, cleveland_10y, interest_burden_gdp,
+          equity_risk_premium, yield_curve_slope, cbo_labour_force_revision,
+          target_miss_rate, inflation_volatility, sovereign_cds, capital_age]
+drivers:
+
+  demand:
+    label: Growth
+    description: Strength of growth, read through final demand relative to trend.
+    # `phrase` is how the driver reads in a sentence on the dashboard, when it
+    # explains why a month was called what it was. Write it as a fragment that
+    # follows "because ...": lower case, no verb of its own.
+    signpost:
+      low: {label: Weak, tone: risk, phrase: growth is running below trend}
+      high: {label: Strong, tone: good, phrase: growth is running above trend}
+      mid: {phrase: growth is close to trend}
+    indicators:
+      - id: real_pce_yoy
+        label: Real consumer spending, year over year
+        source: {series: PCEC96}
+        transform: yoy_pct
+        normalize: {method: gap, center: 2.4, scale: 1.6}
+        direction: 1
+        weight: 0.30
+        anchor: true
+        release: PCE report
+        why: Consumption is two thirds of GDP and revises less than GDP itself.
+
+      # Wage growth is the labor-market read the scenario framework asks for that
+      # payrolls and the unemployment gap do not give: how much income the
+      # labor market is actually generating. ECI rather than average hourly
+      # earnings, which rose eight percent in 2020 because low-wage jobs left
+      # the sample, and would have scored the collapse as a hot labor market.
+      - id: wage_growth_yoy
+        label: Employment cost index, wages, year over year
+        source: {series: ECIWAG}
+        transform: yoy_pct
+        normalize: {method: gap, center: 2.9, scale: 0.75}
+        direction: 1
+        weight: 0.15
+        carry_forward_periods: 2
+        release: Employment cost index
+        why: >-
+          Wage growth controlled for job mix. Centered on the 1990-2019 average
+          rather than 2% plus trend productivity, which would mark almost the
+          whole sample as cool because the labor share fell through it.
+
+      # Payroll growth was here and is out. A household reads a payroll bump it
+      # believes is temporary as almost nothing, because spending follows
+      # expected lifetime resources rather than this month's income, and the
+      # driver already has three readings of what has just happened.
+      #
+      # This is the same question asked forward: not what the economy is
+      # earning now but what forecasters think it can sustain over a decade,
+      # and specifically the CHANGE in that view. The level sits near 2% for
+      # years and cannot tell one month from another; the revision is the
+      # economy being re-rated, and it is the one measure in this driver whose
+      # correlation with growth still to come survives testing -- +0.36 against
+      # the next year, 95% [+0.05, +0.62], where every other candidate tried
+      # spans zero.
+      - id: spf_growth_revision
+        label: Revision to forecasters' 10-year GDP growth
+        source: {series: SPF10GDP}
+        transform: diff_12m
+        normalize: {method: gap, center: 0.0, scale: 0.19}
+        direction: 1
+        weight: 0.30
+        carry_forward_periods: 2
+        release: Survey of Professional Forecasters
+        why: >-
+          Expected lifetime income, re-rated: the change in what forecasters
+          think the economy can grow at over a decade. Asked once a year, so it
+          is an annual signal carried through the year, which is the honest
+          cost of reading this far ahead.
+
+      - id: unemployment_gap
+        label: Unemployment rate less its long-run level
+        source:
+          expr: "UNRATE - NROU"
+          series: [UNRATE, NROU]
+        transform: level
+        normalize: {method: gap, center: 0.0, scale: 0.8}
+        direction: -1
+        weight: 0.15
+        # CBO revises its noncyclical rate once or twice a year and it moves
+        # slowly, so hold it for up to six quarters rather than two.
+        carry_forward_periods: 6
+        why: >-
+          Slack relative to CBO's estimate of the noncyclical rate. Cut from a
+          quarter of the driver to 0.15: unemployment turns after the spending
+          that causes it, and the benchmark it is measured against is CBO's
+          noncyclical rate, which is itself revised backwards. The released
+          weight went to the ten-year growth revision above, the same question
+          asked forward instead of backward.
+
+      # Jobless claims were here and are out: the shortest-horizon input in
+      # the set, absorbed within two quarters and carrying nothing about the
+      # years the driver is meant to describe. This is the market's read on
+      # the consumer instead. A relative price, so the discount rate largely
+      # divides out -- both legs are valued off the same curve. It leads
+      # consumer spending by nine months (+0.29, 95% [+0.08, +0.51]) and
+      # keeps adding information beyond persistence once the 2004-12 housing
+      # cycle is removed. A three-quarter signal, not a structural one: its
+      # two-year correlation is +0.08.
+      - id: retail_vs_staples
+        label: Retailers against consumer staples, 12-month change
+        source:
+          expr: SPX_RETL / SPX_CONS * 100
+          series: [SPX_RETL, SPX_CONS]
+        transform: yoy_pct
+        normalize: {method: gap, center: 6.0, scale: 18.7}
+        direction: 1
+        weight: 0.1
+        why: >-
+          The market's read on the consumer, with the discount rate divided
+          out: both legs are valued off the same curve, so what is left is how
+          households are expected to spend.
+
+  inflation_expectations:
+    label: Inflation
+    description: Inflation pressure, read through where expectations sit relative to the 2% target.
+    signpost:
+      low: {label: De-anchored lower, tone: risk, phrase: inflation expectations sit below target}
+      high: {label: De-anchored higher, tone: risk, phrase: inflation expectations sit above target}
+      mid: {phrase: inflation expectations are anchored}
+    indicators:
+      - id: breakeven_5y5y
+        label: 5-year inflation expectations, 5 years ahead
+        source: {series: T5YIFR}
+        transform: level
+        normalize: {method: gap, center: 2.3, scale: 0.35}
+        direction: 1
+        absolute_level: true   # an expectation measured against the 2% target
+        weight: 0.30
+        why: >-
+          Market-implied inflation for the five years starting five years out,
+          far enough ahead that today's oil price and business cycle have washed
+          out and only the anchor is left. Daily, never revised.
+
+      # Professionals rather than households. Forecasters barely move this
+      # number, which is what makes it informative: when a long-run survey
+      # shifts, something has changed about the anchor itself. Centered on 2.3
+      # rather than 2.0 because it forecasts CPI, which runs about three tenths
+      # above the PCE measure the Fed targets.
+      - id: spf_long_run
+        label: Professional forecasters, CPI over the next ten years
+        source: {series: SPFCPI10}
+        transform: level
+        normalize: {method: gap, center: 2.3, scale: 0.35}
+        direction: 1
+        absolute_level: true   # an expectation measured against the 2% target
+        weight: 0.10
+        carry_forward_periods: 2
+        release: Survey of Professional Forecasters
+        why: >-
+          The survey-against-target reading, from the forecasters the Fed itself
+          watches. A level, because what makes an anchor an anchor is where it
+          sits relative to 2%, not whether it moved this quarter. Half the
+          weight of this question; the revision below carries the other half.
+
+      # The same survey read as a change. Not the level counted twice: the two
+      # correlate -0.14 and disagree in sign in 51% of quarters, which is the
+      # difference between an anchor above target and falling and one stuck
+      # above target. Neither works alone -- a level cannot separate those two,
+      # and a revision reads zero when expectations are simply wrong and
+      # stable. Scored over four quarters rather than one: a single quarter
+      # moves more than 0.1 points only a quarter of the time, a year's
+      # accumulated revision about half.
+      - id: spf_cpi_revision
+        label: Revision to forecasters' 10-year CPI
+        source: {series: SPFCPI10}
+        transform: diff_12m
+        normalize: {method: gap, center: 0.0, scale: 0.14}
+        direction: 1
+        weight: 0.10
+        carry_forward_periods: 2
+        release: Survey of Professional Forecasters
+        why: >-
+          The anchor moving rather than where it sits. It ran +0.48 through 2022
+          as forecasters marked the decade up and -0.63 through 2023 as they
+          took it back, neither of which shows in a level that has never left a
+          half-point band.
+
+      # A breakeven is expected inflation plus payment for bearing inflation
+      # risk. Without the second term you cannot tell a rise in expectations
+      # from a rise in uncertainty, and they mean different things.
+      - id: inflation_risk_premium
+        label: Inflation risk premium, 10 year
+        source: {series: INFRISKPREM}
+        transform: level
+        normalize: {method: gap, center: 0.41, scale: 0.07}
+        direction: 1
+        absolute_level: true   # a premium that mean-reverts around zero-ish, not a trending level
+        weight: 0.10
+        why: >-
+          What markets pay to be insured against inflation, apart from what they
+          expect it to be. It widens when the distribution of outcomes skews
+          upward, which is de-anchoring risk before expectations themselves move.
+
+      - id: umich_1y
+        label: Household inflation expectations, 1 year
+        source: {series: MICH}
+        transform: level
+        normalize: {method: gap, center: 3.0, scale: 1.2}
+        direction: 1
+        weight: 0.15
+        why: >-
+          Household expectations, centered on 3 rather than 2 because households
+          persistently report above realized inflation. Held at a lower weight
+          than the professional survey: since 2021 the answers have diverged by
+          political affiliation more than by inflation.
+
+      - id: cleveland_10y
+        label: Cleveland Fed 10-year expected inflation
+        source: {series: EXPINF10YR}
+        transform: level
+        normalize: {method: gap, center: 2.0, scale: 0.4}
+        direction: 1
+        absolute_level: true   # an expectation measured against the 2% target
+        weight: 0.25
+        why: >-
+          Model-based expected inflation, with the risk and liquidity premia
+          taken out. The expectations half of the decomposition whose other half
+          is the risk premium below.
+
+  supply:
+    label: Supply constraint
+    description: How binding are capacity, labor and input constraints.
+    signpost:
+      low: {label: Over-capacity, tone: risk, phrase: there is spare capacity to grow into}
+      high: {label: Under-capacity, tone: risk, phrase: capacity and labor are binding}
+      mid: {phrase: capacity is near normal}
+    indicators:
+      - id: capacity_utilisation
+        label: Capacity utilization
+        source: {series: TCU}
+        transform: level
+        normalize: {method: gap, center: 79.6, scale: 2.5}
+        direction: 1
+        weight: 0.15
+        why: Long-run average utilization is the natural center here.
+
+      - id: vacancies_per_unemployed
+        label: Job openings per unemployed person
+        source:
+          expr: "JTSJOL / UNEMPLOY"
+          series: [JTSJOL, UNEMPLOY]
+        transform: level
+        normalize: {method: gap, center: 0.95, scale: 0.35}
+        direction: 1
+        weight: 0.20
+        why: Cleanest single measure of labor market tightness.
+
+      - id: unit_labour_costs_yoy
+        label: Unit labor costs, year over year
+        source: {series: ULCNFB}
+        transform: yoy_pct
+        normalize: {method: gap, center: 2.2, scale: 1.5}
+        direction: 1
+        weight: 0.25
+        why: Where wage pressure turns into price pressure.
+
+      # Energy investment now is energy supply later: money the majors commit to
+      # wells, deepwater and LNG becomes barrels and molecules years out. Read
+      # inverted -- more capital coming means a looser constraint.
+      #
+      # WHAT THE EVIDENCE DOES AND DOES NOT SAY. Against world oil supply five
+      # years out it scores +0.26, 95% [-0.32, +0.83], and the same test on
+      # three other regions gives +0.35, +0.41 and +0.24 -- all the same sign,
+      # none individually distinguishable from zero. Against inflation it shows
+      # nothing at all. So this is in the driver on MECHANISM, not on a
+      # demonstrated link to price pressure, and it should be argued for that
+      # way. The honest version: four regions agree on the direction, the
+      # mechanism is well understood, and Bloomberg's capex history starts in
+      # 2007, which leaves two or three independent five-year windows. No
+      # achievable sample settles it.
+      #
+      # NOT US SHALE, deliberately. US rigs became barrels in about six months
+      # once shale took over around 2010, so US measures read as short-cycle
+      # activity rather than as the ceiling. The majors in this index operate
+      # globally, where a project still takes five years or more.
+      #
+      # Preferred over total S&P capex, which has the better evidence (+0.46
+      # against industrial capacity three years out) but two problems: its link
+      # from capacity to the CONSTRAINT this driver scores is not demonstrated
+      # either, and at 62% year-on-year it currently sits pinned at the clip,
+      # contributing a constant. This one reads +5% and still moves.
+      - id: energy_capex_revision
+        label: Revision to the S&P 500 energy sector's three-year capex consensus
+        source: {series: SPX_ENERGY_CAPEX_3FY}
+        transform: yoy_pct
+        normalize: {method: gap, center: 0.0, scale: 14.9}
+        direction: -1
+        weight: 0.15
+        release: Bloomberg consensus
+        why: >-
+          What the S&P 500 energy sector is expected to spend three years out
+          is the supply that will exist then. Enters inverted: more investment now means a looser
+          constraint later.
+
+      - id: cbo_labour_force_revision
+        label: Revision to CBO potential labor force
+        source: {series: CBO_LABFORCE_REV}
+        transform: level
+        normalize: {method: gap, center: 0.0, scale: 0.54}
+        direction: -1
+        weight: 0.15
+        carry_forward_periods: 2
+        why: >-
+          More future workers loosens the constraint; the L in Solow, revised.
+
+      # The participation half of the same projection, isolated. The labor
+      # force revision above moves on two things at once -- how many people
+      # there will be, and how many of them work -- and it is the second that
+      # swings: participation among women is the margin that has moved most in
+      # both directions. The two correlate only +0.32, so this is not the same
+      # reading twice.
+      #
+      # CANNOT BE VALIDATED. Macrobond holds 22 vintages, from 2019, which is
+      # 20 usable publications: too few to test against anything. It is here on
+      # construct grounds at a small weight, and should be argued for on what
+      # it measures rather than on evidence that does not exist yet.
+      - id: cbo_lfpr_revision
+        label: Revision to CBO potential participation rate
+        source: {series: CBO_LFPR_REV}
+        transform: level
+        normalize: {method: gap, center: 0.0, scale: 0.27}
+        direction: -1
+        weight: 0.10
+        carry_forward_periods: 2
+        why: >-
+          More of the population choosing to work loosens the constraint, so it
+          enters inverted. Ageing pushes this down mechanically; childcare,
+          health and wages push back.
+  monetary:
+    label: Monetary policy
+    description: How restrictive policy is against what inflation and slack call for, and how credible it is.
+    signpost:
+      low: {label: Too dovish, tone: risk, phrase: policy is looser than the rule calls for}
+      high: {label: Too hawkish, tone: risk, phrase: policy is tighter than the rule calls for}
+      mid: {phrase: policy is close to what the rule calls for}
+      reverse: true
+    indicators:
+      - id: taylor_gap
+        label: Fed funds rate less Taylor rule rate
+        source:
+          expr: "FEDFUNDS - taylor_rate"
+          series: [FEDFUNDS, PCEPILFE, UNRATE, NROU, SEPLR, HLWRSTAR]
+          derived: &taylor_inputs
+            core_pce_yoy: {series: PCEPILFE, transform: yoy_pct}
+            neutral_sep: {expr: "SEPLR - 2"}
+            neutral_rate: {first_of: [neutral_sep, HLWRSTAR]}
+            output_gap: {expr: "2 * (NROU - UNRATE)"}
+            taylor_rate:
+              expr: "neutral_rate + core_pce_yoy + 0.5 * (core_pce_yoy - 2) + 0.5 * output_gap"
+              floor: 0.125
+        transform: level
+        normalize: {method: gap, center: 0.0, scale: 1.5}
+        direction: 1
+        weight: 0.25
+        anchor: true
+        release: PCE report
+        carry_forward_periods: 6
+        why: Policy against what inflation and slack call for. Below zero, the Fed is behind the curve.
+
+      - id: inflation_volatility
+        label: Inflation volatility, 36 months
+        source: {series: PCEPILFE}
+        transform: vol_36m
+        normalize: {method: gap, center: 0.29, scale: 0.12}
+        direction: -1
+        weight: 0.15
+        why: >-
+          Unanchored inflation swings; steady inflation is what credibility
+          looks like.
+
+      - id: forecaster_disagreement
+        label: Forecaster disagreement on inflation
+        source: {series: SPFDISP}
+        transform: level
+        normalize: {method: gap, center: 0.68, scale: 0.21}
+        direction: -1
+        weight: 0.1
+        carry_forward_periods: 2
+        why: >-
+          Forecasters scatter when nobody is sure what the bank will tolerate.
+      - id: target_miss_rate
+        label: Share of the last 36 months off target
+        source: {series: PCEPILFE}
+        transform: off_target_share_36m
+        normalize: {method: gap, center: 42.8, scale: 30.7}
+        direction: -1
+        weight: 0.2
+        why: >-
+          Track record. A bank that keeps missing is behind the curve.
+      - id: yield_curve_slope
+        label: Yield curve, 10-year less 1-year
+        source:
+          expr: "DGS10 - DGS1"
+          series: [DGS10, DGS1]
+        transform: level
+        normalize: {method: gap, center: 1.47, scale: 1.05}
+        direction: -1
+        weight: 0.15
+        why: >-
+          A flat or inverted curve is restrictive, so it enters inverted. A
+          spread, so it cannot drift the way a level of rates does.
+
+      # The rate is not the whole stance. From 2009 to 2014 and again in 2020
+      # the funds rate sat at its floor while the balance sheet did the work, so
+      # a rate-only driver reads those years as merely loose rather than as
+      # loose as they were. Measured as the change over a year in the portfolio
+      # QE and QT actually move, against GDP, so it is a flow like the fiscal
+      # impulse: buying is easing, running off is tightening.
+      - id: balance_sheet_impulse
+        label: Fed securities held, 3-year annualized change, % of GDP
+        source:
+          expr: "WSHOSHO / GDPNOM * 100"
+          series: [WSHOSHO, GDPNOM]
+        transform: diff_36m_ann
+        normalize: {method: gap, center: 0.0, scale: 1.32}
+        direction: -1
+        weight: 0.15
+        why: >-
+          Quantitative easing and tightening, the part of the stance the Taylor
+          gap cannot see. Inverted: a growing portfolio is easier policy.
+
+  # Fiscal: +1 is small or consolidating fiscal (tight), -1 large or expanding
+  # fiscal, consistent with +1 = restrictive for every driver. Flows come from
+  # the Monthly Treasury Statement summed over 12 months, so the driver updates
+  # monthly. Centers and scales are 1990-2019 averages and standard deviations.
+  # Federal only: state and local budgets are not included.
+  fiscal:
+    label: Fiscal policy
+    description: Size and direction of federal fiscal support, and the room left for it.
+    signpost:
+      low: {label: Large fiscal, tone: good, phrase: fiscal policy is adding to demand}
+      high: {label: Small fiscal, tone: risk, phrase: fiscal policy is pulling back}
+      mid: {phrase: fiscal policy is roughly neutral}
+      reverse: true
+    indicators:
+      - id: primary_balance_3y
+        label: Primary balance, 3-year change
+        source:
+          expr: (balance_12m + interest_12m) / GDPNOM * 100
+          series: [MTSBAL, MTSNETINT, GDPNOM]
+          derived:
+            balance_12m: {series: MTSBAL, transform: sum_12m}
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+        transform: diff_36m_ann
+        normalize: {method: gap, center: 0.0, scale: 1.16}
+        direction: 1
+        weight: 0.20
+        why: >-
+          The government's sustained posture over a budget and its
+          follow-through.
+
+      - id: fiscal_impulse
+        label: Fiscal impulse, change in primary balance over a year
+        source:
+          expr: "(balance_12m + interest_12m) / GDPNOM * 100"
+          series: [MTSBAL, MTSNETINT, GDPNOM]
+          derived:
+            balance_12m: {series: MTSBAL, transform: sum_12m}
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+        transform: diff_12m
+        normalize: {method: gap, center: 0.0, scale: 1.7}
+        direction: 1
+        weight: 0.25
+        release: Monthly Treasury Statement
+        why: Direction matters as much as level. A shrinking deficit withdraws demand even if it is still large.
+
+      # Debt growth was here and is out: it correlated 0.68 with the fiscal
+      # impulse beside it, so the driver was reading the same deficit twice.
+      #
+      # This replaces it with the one thing in the driver that is genuinely
+      # about years ahead, and it is ARITHMETIC RATHER THAN A FORECAST:
+      #
+      #   points of GDP added to the interest bill each year
+      #     = (1 / average maturity)   how much of the stock reprices
+      #     x (5-year yield - the rate actually being paid)
+      #                                how much dearer it is to replace
+      #     x (debt / GDP)             how big the stock is
+      #
+      # Every term is observable today and the product is cost already
+      # committed unless rates fall back. Nothing is estimated, so there is no
+      # coefficient to break when the regime changes -- which is why it is here
+      # and the two obvious alternatives are not. The interest burden LEVEL
+      # scores -0.61 against the debt path over the full sample and nothing
+      # from 2000 (-0.18) or from 2012 (-0.16): a forty-year trend of a falling
+      # interest bill against rising debt. Average maturity scores -0.44 and
+      # FLIPS to +0.80 after 2012, when the Treasury termed out while
+      # deficits grew. Both are spurious; this uses the same inputs mechanically
+      # instead of fitting them.
+      #
+      # It reads the 2010s correctly as a fiscal tailwind nobody scored: from
+      # 2012 to 2021 it runs -0.18 to -0.05, because maturing debt was being
+      # replaced at lower rates and the interest bill fell on its own. It turns
+      # positive in 2022 and is +0.12 now.
+      #
+      # Centred on ZERO rather than its own average, breaking the usual
+      # convention on purpose: zero means the debt rolls at the rate it already
+      # pays, which is the real neutral. The 2000-2019 average of -0.04 is an
+      # artefact of a twenty-year bull market in bonds, and centring on it
+      # would score "rates stopped falling" as fiscal tightening.
+      - id: locked_in_refinancing
+        label: Interest cost already locked in, points of GDP a year
+        source:
+          expr: rolls_per_year * repricing_gap * debt_share
+          series: [AVGMAT, DGS5, MTSNETINT, DEBTPUB, GDPNOM]
+          derived:
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+            eff_rate: {expr: interest_12m / DEBTPUB * 100}
+            rolls_per_year: {expr: 12 / AVGMAT}
+            repricing_gap: {expr: DGS5 - eff_rate}
+            debt_share: {expr: DEBTPUB / GDPNOM}
+        transform: level
+        normalize: {method: gap, center: 0.0, scale: 0.07}
+        direction: 1
+        weight: 0.25
+        why: >-
+          What the debt already outstanding will cost as it rolls over at
+          today's yields. A rising bill narrows the room for fiscal support, so
+          it enters on the restrictive side.
+
+      - id: sovereign_cds
+        label: US sovereign CDS, 5-year
+        source: {series: CDS5Y_US}
+        transform: level
+        normalize: {method: gap, center: 46.7, scale: 10.2}
+        direction: 1
+        absolute_level: true
+        weight: 0.15
+        why: >-
+          The one fiscal reading priced by someone with money at stake. A
+          level, because a default-risk price means something as it stands.
+
+      - id: interest_burden_gdp
+        label: Net interest outlays, % of GDP
+        source:
+          expr: "interest_12m / GDPNOM * 100"
+          series: [MTSNETINT, GDPNOM]
+          derived:
+            interest_12m: {series: MTSNETINT, transform: sum_12m}
+        transform: level
+        normalize: {method: gap, center: 2.0, scale: 0.7}
+        direction: 1
+        absolute_level: true   # the level is the constraint: a rising interest bill really does narrow the room, so the drift is the signal
+        weight: 0.15
+        release: Monthly Treasury Statement
+        why: Debt sustainability. A heavy interest bill narrows the room for fiscal support.
+
+  investment:
+    label: Reforms and industrial policy
+    description: >-
+      How far reforms and industrial policy are turning into investment, read
+      through capex momentum and the credit conditions behind it. The
+      indicators measure the investment, not the policies themselves.
+    signpost:
+      low: {label: Low investment, tone: risk, phrase: capex is contracting}
+      high: {label: High investment, tone: good, phrase: capex is expanding}
+      mid: {phrase: capex is flat}
+    indicators:
+      - id: core_capex_orders_yoy
+        label: Core capital goods orders, year over year
+        source: {series: NEWORDER}
+        transform: yoy_pct
+        normalize: {method: gap, center: 3.5, scale: 3.0}
+        direction: 1
+        weight: 0.25
+        why: Leading edge of business investment, monthly.
+
+      - id: real_nonres_investment_yoy
+        label: Real business investment, year over year
+        source: {series: PNFIC1}
+        transform: yoy_pct
+        normalize: {method: gap, center: 3.5, scale: 3.0}
+        direction: 1
+        weight: 0.20
+        why: The actual spend. Quarterly and heavily revised, hence vintages.
+
+      # Building permits were here and are out: housing starts are a
+      # short-horizon read on one sector, and the driver is about the capital
+      # stock. An ageing stock means investment is not keeping up with
+      # retirement, which is the K in Solow going backwards.
+      - id: capital_age
+        label: Average age of the capital stock, change
+        source: {series: CAPAGE}
+        transform: diff_12m
+        normalize: {method: gap, center: 0.14, scale: 0.14}
+        direction: -1
+        weight: 0.15
+        carry_forward_periods: 2
+        why: >-
+          An ageing capital stock means investment is not keeping up with
+          retirement.
+      - id: excess_bond_premium
+        label: Excess bond premium
+        source: {series: EBP}
+        transform: level
+        normalize: {method: gap, center: 0.08, scale: 0.63}
+        direction: -1
+        weight: 0.15
+        why: >-
+          Gilchrist and Zakrajsek's residual after modeling each bond's default
+          risk. Inverted: a wide premium means credit is dear and capex is next
+          to stop. Forecasts investment better than a raw spread does.
+
+      - id: hy_spread_change
+        label: Change in high yield spreads
+        source: {series: HYOAS}
+        transform: diff_12m
+        normalize: {method: gap, center: 0.0, scale: 2.97}
+        direction: -1
+        weight: 0.1
+        why: >-
+          The repricing of credit risk, not its level, is what stops capex.
+      - id: equity_risk_premium
+        label: Change in the equity risk premium
+        source:
+          expr: "100 / CAPE - (DGS10 - EXPINF10YR)"
+          series: [CAPE, DGS10, EXPINF10YR]
+        transform: diff_12m
+        normalize: {method: gap, center: 0.0, scale: 0.92}
+        direction: -1
+        weight: 0.15
+        why: >-
+          The cost of equity capital, from the cyclically adjusted earnings
+          yield less a long real rate. Inverted: a low premium is cheap funding
+          for the firms doing the investing.
+
+      # Corporate leverage was tried here and taken out again. Debt as a share
+      # of GDP is a forty-year trend, not a cycle: it scored the 1990s a point
+      # high and every year since 2016 a point low, which is an era bias rather
+      # than a signal. Measured as a change it cycles, but the sign is
+      # ambiguous, since leverage also rises when firms are investing hard. The
+      # framework's capital-allocation row needs ROIC or ICOR, which is not a
+      # monthly series.

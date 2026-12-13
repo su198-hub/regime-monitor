@@ -1,0 +1,550 @@
+# Where each series comes from.
+#
+# Keys are the series names used in indicators.yml, where they appear under
+# `series:`. They keep FRED-style names so an expression like "UNRATE - NROU"
+# reads the same whatever the vendor, and the store saves every series under
+# this name. That is a naming convention, NOT a claim about where the data
+# comes from: `use` picks the vendor, falling back to `default`, and most of
+# these now come from Macrobond or a Bloomberg terminal. The methodology page
+# reads this file to decide what to link, so only genuine FRED series get a
+# fred.stlouisfed.org link. For FRED the code is the key itself.
+#
+# Macrobond codes were matched on description, frequency, seasonal adjustment
+# and units, preferring the longest revision history. Notes flag where the
+# match is not like-for-like with the FRED series.
+#
+# A third vendor, `ciq`, covers what Macrobond's entitlement does not: sovereign
+# CDS, ICE BofA spreads, and anything read off company financials. Its codes are
+# written `identifier|mnemonic`, because a Capital IQ field needs both the
+# entity and the field to resolve:
+#
+#   CDS5Y_US:
+#     use: ciq
+#     ciq: "IQ12345|IQ_CDS_SPREAD_5YR"
+#
+# Credentials live in CIQ_USERNAME and CIQ_PASSWORD in the environment, never in
+# this file or any other file in the repo. Before adding a `ciq` series, run
+# `python ingest.py ciq-probe --id ... --code ...`: the API is usually entitled
+# separately from a Pro seat, and the probe answers that in seconds using the
+# vendor's own error message.
+#
+# A fourth, `bloomberg`, reads from a Bloomberg terminal logged in on the same
+# machine through the Desktop API — no credentials here, the terminal's login is
+# the entitlement. Codes are a ticker, optionally `ticker|FIELD`:
+#
+#   CDS5Y_US:
+#     use: bloomberg
+#     bloomberg: "US CDS USD SR 5Y D14 Corp"
+#
+# It works only where a terminal runs, so the hosted app can never refresh it.
+#
+# LICENSING. `ingest.py publish` refuses to run while the store holds any
+# `bloomberg` or `ciq` series. Anything fetched from `ciq` must be checked against the
+# subscription's redistribution terms before it reaches `ingest.py publish`,
+# which pushes a snapshot to a public branch. The same question is open for the
+# proprietary Macrobond series already in the set.
+
+# `fred_page: true` marks a series that FRED also publishes, so the methodology
+# page can link to its FRED entry even though the data is pulled from Macrobond
+# — Macrobond redistributes much of FRED, and the FRED page documents the same
+# underlying series. Set from a check of fred.stlouisfed.org on 24 September
+# 2026: 18 of the 38 series behind the call resolve, 20 do not. The ones that
+# do not are either invented names for series FRED has no equivalent of
+# (SPFCPI10, GSCPI, NFIBCAPEX), vendor series (CDS5Y_US, HYOAS, SPX_*), or
+# built here (CBO_LABFORCE_REV). Re-check it if a series is added.
+
+default: macrobond
+
+series:
+  PCEC96:
+    fred_page: true
+    macrobond: usnaac0591
+    note: Real PCE quantity index. Same growth as chained dollars, history from 1959 not 2007.
+  RSAFS:
+    macrobond: ustrad0068
+  PAYEMS:
+    macrobond: uslama1060
+  UNRATE:
+    fred_page: true
+    macrobond: uslama1849
+  NROU:
+    fred_page: true
+    macrobond: usfcst0668
+    note: CBO noncyclical rate. Projections beyond each vintage date are dropped.
+  T5YIFR:
+    fred_page: true
+    macrobond: ust5yifr
+  T10YIE:
+    macrobond: us10ybei
+    note: Macrobond benchmark 10-year breakeven, not the H.15 constant-maturity difference.
+  MICH:
+    fred_page: true
+    macrobond: ussurv3140
+  EXPINF10YR:
+    fred_page: true
+    macrobond: usfcst0110
+  TCU:
+    fred_page: true
+    macrobond: usprod1071
+  JTSJOL:
+    fred_page: true
+    macrobond: bls_jts00000000jol
+  UNEMPLOY:
+    fred_page: true
+    macrobond: uslama1795
+  ULCNFB:
+    fred_page: true
+    macrobond: uslama0208
+  LNS12300060:
+    macrobond: uslama6229
+  FEDFUNDS:
+    fred_page: true
+    macrobond: usrate1948
+  PCEPILFE:
+    fred_page: true
+    macrobond: uspric0006
+  NFCI:
+    macrobond: ussurv0386
+  NEWORDER:
+    fred_page: true
+    macrobond: usprod1425
+  PNFIC1:
+    fred_page: true
+    macrobond: usnaac0301
+    note: Real nonresidential investment quantity index. Same growth as chained dollars.
+  TLMFGCONS:
+    macrobond: uscons2437
+  DRTSCILM:
+    macrobond: ussurv4106
+
+  # Timely indicators. Names without a FRED equivalent are internal names and
+  # can only come from Macrobond.
+  WEI:
+    macrobond: ussurv01117
+    note: Weekly Economic Index, now published by the Dallas Fed. Scaled to four-quarter GDP growth.
+  IC4WSA:
+    macrobond: uslama4575
+    note: Initial jobless claims, 4-week moving average, SA. Weekly, released Thursdays.
+  GSCPI:
+    macrobond: wotrad0027
+    note: NY Fed Global Supply Chain Pressure Index, standard deviations from average.
+  PHILCAPEX:
+    macrobond: ussurv1133
+    note: Philadelphia Fed manufacturing survey, future capital expenditures, SA diffusion index.
+  EMPIRECAPEX:
+    macrobond: ussurv1020
+    note: NY Fed Empire State manufacturing survey, future capital expenditures, SA index.
+  # Fiscal. Monthly Treasury Statement flows are summed over 12 months and set
+  # against nominal GDP in the indicator expressions.
+  MTSBAL:
+    macrobond: usgpfi0055
+    note: Federal budget surplus or deficit, monthly, USD (Monthly Treasury Statement).
+  MTSNETINT:
+    macrobond: usgpfi0191
+    note: Federal net interest outlays, monthly, USD (Monthly Treasury Statement).
+  GDPNOM:
+    macrobond: usnaac0057
+    note: Nominal GDP, SA annual rate, USD. Quarterly, carried to monthly.
+  DEBTPUB:
+    macrobond: usflof_024008
+    note: Treasury securities held by the public, USD (Fed Financial Accounts, Z.1). Quarterly.
+  # Neutral rate for the Taylor rule and the real-rate gap.
+  SEPLR:
+    macrobond: usfcst2433
+    note: FOMC Summary of Economic Projections, longer-run fed funds rate, median. Nominal; published quarterly since 2012.
+  HLWRSTAR:
+    macrobond: usfcst2428
+    note: NY Fed Holston-Laubach-Williams natural rate of interest, one-sided (real-time filter). Quarterly since 1961.
+  EXPINF1YR:
+    macrobond: usfcst0101
+    note: Cleveland Fed model-based expected inflation, 1 year.
+  # Wages, productivity, the Fed's balance sheet and corporate leverage, added
+  # to match the drivers in the scenario framework.
+  ECIWAG:
+    fred_page: true
+    macrobond: uslama4604
+    note: >-
+      Employment cost index, wages and salaries, private industry, SA. Quarterly
+      since 1980. Preferred over average hourly earnings, which jumped eight
+      percent in 2020 purely because low-wage jobs disappeared from the sample.
+  OPHNFB:
+    macrobond: uslama0202
+    note: Nonfarm business labor productivity, output per hour, index, SA. Quarterly since 1947.
+  WSHOSHO:
+    fred_page: true
+    macrobond: usbank0144
+    note: >-
+      Securities held outright by the Federal Reserve, total, weekly average.
+      From 1989. The portfolio QE and QT actually move, rather than total assets,
+      which also swings with repo and emergency lending facilities.
+  NFIBCAPEX:
+    macrobond: ussurv1414
+    note: >-
+      NFIB Small Business Economic Trends, capital expenditure plans next three
+      to six months, SA. Monthly since 1986. No FRED equivalent, so the name is
+      internal.
+
+  # Longer-horizon inputs: physical oil tightness, the cost of equity capital,
+  # and the long rate behind debt dynamics.
+  WCESTUS1:
+    macrobond: uscaes0003
+    note: >-
+      EIA weekly commercial crude oil stocks, excluding the Strategic Petroleum
+      Reserve. Weekly since 1982, published five days after the week ends.
+      Excludes the SPR deliberately: that is a policy stock on a forty-year
+      trend, not a measure of what the physical market is pricing.
+  CAPE:
+    macrobond: sp500_shpe
+    note: >-
+      Shiller cyclically adjusted price/earnings ratio for the S&P 500, monthly
+      since 1881. A market price, so never revised: a single vintage is correct
+      here rather than a gap in the record.
+  DGS10:
+    fred_page: true
+    macrobond: us10yfedgov_m
+    note: 10-year Treasury constant maturity yield, monthly average, since 1941.
+  SPFCPI10:
+    macrobond: usfcst0720
+    note: >-
+      Survey of Professional Forecasters, mean expected CPI inflation over the
+      next ten years, quarterly since 1991. Philadelphia Fed. CPI rather than
+      PCE: the PCE version only starts in 2007. No FRED equivalent, so the name
+      is internal.
+  INFRISKPREM:
+    macrobond: usfcst0669
+    note: >-
+      Cleveland Fed 10-year inflation risk premium: the part of a breakeven that
+      pays for bearing inflation uncertainty rather than for expected inflation.
+      Monthly since 1982. Pairs with EXPINF10YR, the expectations half of the
+      same decomposition.
+  DGS1:
+    fred_page: true
+    macrobond: us12mfedgov_m
+    note: >-
+      1-year Treasury constant maturity yield, monthly, since 1953. Paired with
+      the 10-year for the curve slope. The 1-year rather than the 3-month buys
+      thirty years of extra history and inverts at much the same times.
+  PERMIT:
+    macrobond: uslead0109
+    note: >-
+      Building permits for new private housing units, SA annual rate, monthly
+      since 1954. Census data, carried in the Conference Board's business cycle
+      set.
+  EBP:
+    macrobond: uslead0489
+    note: >-
+      Excess bond premium, Gilchrist and Zakrajsek, published by the Federal
+      Reserve. Monthly since 1973. The part of corporate bond spreads left after
+      removing compensation for expected default: the price of bearing credit
+      risk rather than the risk itself. Mean zero by construction.
+
+  # Twin-only series (config/twin.yml). Nothing in the live model reads these.
+  SPF10GDP:
+    macrobond: usfcst0722
+    note: >-
+      SPF mean expected real GDP growth over the next ten years. Asked once a
+      year despite the quarterly label, so the revision is annual.
+  SPFDISP:
+    macrobond: usfcst2854
+    note: >-
+      SPF cross-sectional dispersion, GDP price index four quarters ahead,
+      quarterly from 1968. Near-term, not ten-year: long-run dispersion is not
+      published.
+  CAPAGE:
+    macrobond: bea001_106e1ptotl1es00_a
+    note: BEA current-cost average age of private fixed assets, equipment. Annual from 1925.
+  CDS5Y_US:
+    use: bloomberg
+    bloomberg: "US CDS USD SR 5Y D14 Corp"
+    note: >-
+      US sovereign CDS, 5-year, dollar contract, from August 2018. The euro
+      contract is missing 2017 and 2019-23 and is not spliced on.
+  HYOAS:
+    use: bloomberg
+    bloomberg: "LF98OAS Index"
+    note: Bloomberg US Corporate High Yield option-adjusted spread, from 1994.
+  HLW_TREND_G:
+    use: macrobond
+    macrobond: usfcst2426
+    note: >-
+      New York Fed Holston-Laubach-Williams trend growth, the g inside r*,
+      quarterly from 1961. One-sided estimates, so each quarter's figure uses
+      only data available then; the revision is the change between consecutive
+      quarters of that filtered path. Not a true vintage diff -- the model is
+      re-estimated, so the whole path moves a little -- but the one-sided
+      series is the standard real-time reading.
+  # The two sector indices behind the retail-versus-staples read. Kept as two
+  # series rather than one ratio so the ratio is formed in the indicator, where
+  # it can be seen.
+  SPX_RETL:
+    use: bloomberg
+    bloomberg: "S5RETL Index"
+    note: S&P 500 retailing industry group, daily from September 1989.
+  SPX_CONS:
+    use: bloomberg
+    bloomberg: "S5CONS Index"
+    note: S&P 500 consumer staples sector, daily from September 1989.
+  AVGMAT_PRIV:
+    macrobond: usgpfi0147
+    note: >-
+      Average length of marketable interest-bearing debt held by private
+      investors, months, monthly from 1957 (Treasury Bulletin). The debt that
+      actually reprices in the market; the Fed's holdings are excluded.
+  SPFCPI10_LONG:
+    macrobond: usfcst0062
+    note: >-
+      Survey of Professional Forecasters median CPI inflation over ten years,
+      from 1979; before 1991 the Philadelphia Fed fills it from Blue Chip and
+      Livingston. The same series the regime labels use for expected
+      inflation.
+  AVGMAT:
+    use: macrobond
+    macrobond: usgpfi0465
+    note: >-
+      Average maturity of marketable Treasury debt, in months, from 2000. How
+      much of the stock reprices each year: at 71 months about a sixth of it.
+  DGS5:
+    use: macrobond
+    macrobond: us5yfedgov_m
+    note: >-
+      Five-year Treasury constant maturity yield, monthly from 1953. The
+      refinancing rate for the locked-in interest measure, chosen because five
+      years is the constant maturity closest to the debt's own average of about
+      six.
+  SPX_ENERGY_CAPEX_3FY:
+    use: bloomberg
+    bloomberg: "S5ENRS Index|BEST_CAPEX|3FY"
+    note: >-
+      Consensus capital spending of the S&P 500 energy sector for the third
+      fiscal year out, monthly from December 2007. US-listed but globally
+      operating majors, so it carries the long-cycle deepwater and LNG spending
+      rather than only US shale. Reported as a negative (a cash outflow), so
+      the indicator reads its absolute change. No vendor break above 25% in 225
+      months, unlike the MSCI World and STOXX Europe energy capex series, which
+      both jump in August 2026.
+  SPX_CAPEX_3FY:
+    use: bloomberg
+    bloomberg: "SPX Index|BEST_CAPEX|3FY"
+    note: >-
+      Consensus S&P 500 capital spending for the third fiscal year out, monthly
+      from December 2007. Reported as a negative (a cash outflow), so the
+      indicator reads its absolute change. Checked for vendor breaks: none
+      above 25% in 225 months, unlike the MSCI World and STOXX Europe energy
+      capex series, which both jump in August 2026 and are unusable.
+  SPX_EPS_3FY:
+    use: bloomberg
+    bloomberg: "SPX Index|BEST_EPS|3FY"
+    note: >-
+      Consensus S&P 500 earnings for the third fiscal year out, monthly from
+      1990. The period override is what fixes the horizon at three years; plain
+      BEST_EPS means the current year, whose distance ahead shrinks as the year
+      runs on. Scored as a revision, never as a level.
+  # Built by src/twin.py from Macrobond's vintage history, not fetched: a
+  # target-dated projection has to be turned into a dated revision first.
+  CBO_POTGROWTH_REV:
+    use: derived
+    derived_from: usfcst1985
+    note: >-
+      Revision to CBO's five-year-ahead potential growth rate between
+      consecutive projections, in points. Growth rather than level, because the
+      level jumps at every BEA rebasing.
+  CBO_LFPR_REV:
+    use: derived
+    derived_from: usfcst4766
+    note: >-
+      Revision to CBO's five-year-ahead potential labor force participation
+      rate between consecutive projections, in log percent. The participation
+      half of the labor force question on its own: how many of the people who
+      exist choose to work, which is where a swing in female participation
+      shows and which population growth cannot see. Only 22 vintages, from
+      2019, so it cannot be validated on history.
+  GAS_BALANCE_FWD:
+    use: derived
+    derived_from: eiasteo0251
+    note: >-
+      The EIA's projected working-gas stock eighteen months out against the same
+      calendar month a year earlier, from each monthly Short Term Energy Outlook
+      vintage. Same month on both sides, so the seasonal swing cancels. 132
+      usable publications from 2005.
+  CBO_LABFORCE_REV:
+    use: derived
+    derived_from: usfcst0572
+    note: >-
+      Revision to CBO's five-year-ahead potential labor force between
+      consecutive projections, in log percent.
+  # For the v2 signposts (config/indicators_v2.yml).
+  CBO_POTGROWTH_REV:
+    use: derived
+    derived_from: usfcst1985
+    note: >-
+      Revision to CBO's projected potential GDP growth over the next five
+      years between consecutive projections, in points a year.
+  SPF10PROD:
+    macrobond: usfcst0723
+    note: SPF mean expected productivity growth over the next ten years. Asked once a year.
+  TFPUA:
+    macrobond: uslama6805
+    note: >-
+      Utilization-adjusted total factor productivity, quarterly change at an
+      annual rate. San Francisco Fed (Fernald).
+  MTSRECEIPTS:
+    macrobond: usgpfi0049
+    note: Federal budget receipts, monthly, USD (Monthly Treasury Statement).
+  MTSOUTLAYS:
+    macrobond: usgpfi0052
+    note: Federal budget outlays, monthly, USD (Monthly Treasury Statement).
+  OECD_CAPB:
+    macrobond: oecd_econ_00007399
+    note: >-
+      Cyclically adjusted general government primary balance, % of potential
+      GDP, annual. OECD Economic Outlook; the latest years are its estimates.
+  FEDGROSSINV:
+    macrobond: usgpfi0255
+    note: Federal government gross investment, quarterly, SAAR, USD (BEA).
+  FEDEXPEND:
+    macrobond: usgpfi0254
+    note: Federal government total expenditures, quarterly, SAAR, USD (BEA).
+  FEDTRANSFERS:
+    macrobond: usgpfi0237
+    note: Federal government current transfer payments, quarterly, SAAR, USD (BEA).
+  # The rest of federal non-interest spending, so the investment share is
+  # measured against what the government spends on everything but interest.
+  FED_CONSUMPTION:
+    macrobond: bea025_87a957rc_q
+    note: Federal government consumption expenditures, quarterly, SAAR, USD (BEA).
+  FED_BENEFITS:
+    macrobond: bea028_87b087rc_q
+    note: Federal government social benefits to persons, quarterly, SAAR, USD (BEA).
+  FED_GRANTS:
+    macrobond: bea031_87b089rc_q
+    note: Federal grants-in-aid to state and local governments, quarterly, SAAR, USD (BEA).
+  FED_SUBSIDIES:
+    macrobond: bea036_87b096rc_q
+    note: Federal government subsidies, quarterly, SAAR, USD (BEA).
+  NONRESSHARE:
+    macrobond: usnaac0569
+    note: Private nonresidential fixed investment, % of GDP, quarterly (BEA).
+  # The reforms signpost (v2): the policy environment for long-run growth.
+  EPU:
+    macrobond: usepuindex
+    note: >-
+      Baker-Bloom-Davis economic policy uncertainty index, US, monthly from
+      1985: newspaper coverage of policy uncertainty, expiring tax provisions
+      and forecaster disagreement; 100 = the 1985-2009 average. Read by v2
+      until November 2026; kept for the bench.
+  EPU_TAX:
+    macrobond: usepuindext
+    note: >-
+      Baker-Bloom-Davis categorical policy uncertainty index for taxes, US,
+      monthly from 1985: newspaper articles on policy uncertainty that also
+      mention taxes.
+  EPU_REG:
+    macrobond: usepuindexr
+    note: >-
+      Baker-Bloom-Davis categorical policy uncertainty index for regulation,
+      US, monthly from 1985: newspaper articles on policy uncertainty that
+      also mention regulation.
+  TPU:
+    macrobond: useputpu
+    note: >-
+      Caldara et al. trade policy uncertainty index, US, monthly from 1960:
+      newspaper coverage of trade policy together with uncertainty.
+  CUSTOMS:
+    macrobond: bea006_87b235rc_q
+    note: Federal customs duties, quarterly, SAAR, USD (BEA).
+  GOODS_IMPORTS_SHARE:
+    macrobond: usnaac0579
+    note: Imports of goods, % of GDP, quarterly (BEA).
+  FED_RND:
+    macrobond: usgpfi0536
+    note: Federal non-defense gross investment in research and development, quarterly, SAAR, USD (BEA).
+  # World Bank Worldwide Governance Indicators, estimates on a scale of about
+  # -2.5 to +2.5, annual since 2002 and every two years from 1996.
+  WGI_RL:
+    macrobond: us_wbwgi_rl_est
+    note: World Bank Worldwide Governance Indicators, rule of law, estimate.
+  WGI_RQ:
+    macrobond: us_wbwgi_rq_est
+    note: World Bank Worldwide Governance Indicators, regulatory quality, estimate.
+  WGI_GE:
+    macrobond: us_wbwgi_ge_est
+    note: World Bank Worldwide Governance Indicators, government effectiveness, estimate.
+  WGI_CC:
+    macrobond: us_wbwgi_cc_est
+    note: World Bank Worldwide Governance Indicators, control of corruption, estimate.
+  WJP_REG:
+    macrobond: wjp_rol_us_0032
+    note: >-
+      World Justice Project Rule of Law Index, factor 6, regulatory
+      enforcement, 0 to 1. Annual from 2013, with no 2017 edition.
+  FRASER_BUSREG:
+    macrobond: fraser_reg_busr_tot_us
+    note: >-
+      Fraser Institute Economic Freedom of the World, business regulations
+      (area 5C: administrative burden, bureaucracy costs, starting a business,
+      licensing, tax compliance), US score 0-10, 10 least regulated. Every
+      five years 1970-2000, annual since; published about two years late.
+      Partly built from executive surveys since 2001, when the score fell from
+      9.1 to 6.3 on the new method alone.
+  AHE_PROD:
+    macrobond: uslama0218
+    note: >-
+      Average hourly earnings of production and nonsupervisory employees,
+      total private, monthly, SA, USD (BLS), from 1964.
+  FRBUS_PTR:
+    use: frbus
+    frbus: PTR
+    note: >-
+      Expected PCE inflation over the next ten years, quarterly from 1968, from
+      the Federal Reserve Board's FRB/US model data: surveys from 1979, the
+      Kozicki-Tinsley estimate before. Extends the forecasters' ten-year
+      expectations back into the 1970s (src/sources/frbus.py).
+  REGDATA:
+    use: quantgov
+    quantgov: "https://quantgov-bulk-downloads.s3.amazonaws.com/RegData-US_6-0.zip|RegData-US_6-0/usregdata6.csv"
+    note: >-
+      QuantGov RegData 6.0: restrictions in the Code of Federal Regulations,
+      summed over every part, yearly 1970-2025. Read from the bulk archive in
+      place (src/sources/quantgov.py).
+  # Debt owed by US non-financial companies and by households, from every
+  # lender: banks, bond investors, nonbanks and foreign lenders. In dollars
+  # rather than % of GDP, because the ratio falls whenever inflation lifts
+  # nominal GDP, which reads as deleveraging when it is not.
+  BIS_NFC_CREDIT:
+    macrobond: bis_qusnamusda
+    note: >-
+      BIS credit to US non-financial corporations from all sectors, market
+      value, adjusted for breaks, USD, quarterly from 1945. Includes
+      non-corporate business. Bonds at market value, so the stock grows more
+      slowly when yields rise.
+  # The inflation driver's pressure block (v2): money, house prices and
+  # underlying inflation.
+  M2SL:
+    fred_page: true
+    macrobond: uslead0286
+    note: >-
+      M2 money stock, SA, USD, monthly from 1947: the Fed's H.6 series as
+      carried in the Conference Board's leading indicators database.
+  CSUSHPISA:
+    fred_page: true
+    macrobond: uscons0384
+    note: S&P CoreLogic Case-Shiller US national home price index, SA, monthly from 1975.
+  PCETRIM12M159SFRBDAL:
+    fred_page: true
+    macrobond: uspric0050
+    note: >-
+      Dallas Fed trimmed-mean PCE inflation, 12-month, monthly from 1978. Each
+      month drops the largest and smallest price changes and averages the rest.
+  BIS_HH_CREDIT:
+    macrobond: bis_qushamusda
+    note: >-
+      BIS credit to US households and non-profits serving them, from all
+      sectors, market value, adjusted for breaks, USD, quarterly from 1945.
+  # Built by `ingest.py energy` from the energy page (config/energy.yml), whose
+  # inputs are all public: EIA, Census, BEA and BLS via FRED, the GPR index.
+  # backfill and sync skip it; run `ingest.py energy` to refresh it.
+  EN_ENERGY_TIGHTNESS:
+    use: energy
+    note: >-
+      Energy tightness, the energy page's composite of power demand, firm
+      supply, power-sector prices, and oil and gas, from July 2015.

@@ -1,0 +1,9 @@
+data/
+__pycache__/
+*.pyc
+.env
+.venv/
+.streamlit/secrets.toml
+.claude/settings.local.json
+output/
+*.docx
