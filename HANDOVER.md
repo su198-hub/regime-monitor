@@ -84,21 +84,31 @@ python ingest.py coverage     # check nothing is missing
 `calls.csv` on the `data` branch records every published call with the config and code
 fingerprints. It is the only grade of the model on data it was not tuned against: each row's
 outcome is known about three years and four months later. Publish merges the log already on the
-branch with the local copy and refuses to run if the branch cannot be read. **Keep it**: when the
-repo moves, carry the `data` branch across (see below) so the log continues.
+branch with the local copy and refuses to run if the branch cannot be read. **Keep it**: whenever
+the repo moves, carry the `data` branch across (see below) so the log continues.
 
-## Moving the hosting to a new repo
+## Repos and hosting
 
-The old repo (su198-hub/macro-regime) still serves the hosted app. To move it:
+- **This repo** (su198-hub/regime-monitor) is private. It holds the code and a copy of the `data`
+  branch as of the 29 November snapshot, so the call log is already here.
+- **The hosted app** still runs from the old public repo (su198-hub/macro-regime) and reads its
+  data from that repo's `data` branch. It keeps working as long as that repo stays public.
 
-1. Push this code to the new repo, then carry the data branch across so the call log continues.
-   From a clone of the old repo: `git push <new-remote> origin/data:refs/heads/data`.
-2. Change the two places that name the old repo: `REPO_URL` in `views/common.py` and the
+The hosted app downloads its snapshot from `raw.githubusercontent.com`, which serves public repos
+only. So a publish from this private repo updates the copy here but not the hosted app. To host
+from your own repo:
+
+1. Use a public repo, or give the app another place to download the snapshot from. A private repo
+   needs code changes: a token and an authenticated download in `views/common.py` and
+   `src/snapshot.py`.
+2. Carry the `data` branch across so the call log continues:
+   `git push <new-remote> origin/data:refs/heads/data`.
+3. Change the two places that name the old repo: `REPO_URL` in `views/common.py` and the
    `MACRO_REGIME_DATA_URL` example in the README.
-3. Streamlit Community Cloud: create an app from the new repo (branch `main`, file `app.py`,
+4. Streamlit Community Cloud: create an app from the repo (branch `main`, file `app.py`,
    Python 3.12) with the secrets `MACRO_REGIME_DATA_URL =
    "https://raw.githubusercontent.com/<owner>/<repo>/data"` and `MACRO_REGIME_SEED_DEMO = "1"`.
-4. CI runs from `.github/workflows/tests.yml` with no secrets. `sync.yml` is manual and needs a
+5. CI runs from `.github/workflows/tests.yml` with no secrets. `sync.yml` is manual and needs a
    `FRED_API_KEY` repository secret if you ever use it.
 
 ## Things that have bitten before
